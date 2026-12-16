@@ -307,15 +307,6 @@ const EX = {
   sideplank:{name:'Side Plank',jp:'サイドプランク',kind:'time',uni:true,rest:'i',start:'Bodyweight',yt:'side plank form',img:1,
     note:'Người mới có thể quỳ gối dưới chạm sàn.',m:{p:['obliques'],s:['glute_med','abs','delt_s']},
     cues:['Khuỷu ngay dưới vai, thân thẳng một đường','Đẩy hông lên, siết bụng và mông','Bên trái trước, ghi số giây mỗi bên']},
-  walk:{name:'Đi bộ nhẹ',jp:'ウォーキング',kind:'task',rest:'p',start:'Tốc độ thoải mái',yt:'',anim:'walk',
-    m:{p:['quads','glutes','calves'],s:['hamstrings']},
-    cues:['Treadmill hoặc ngoài trời','Vẫn nói chuyện được thành câu']},
-  catcow:{name:'Cat-Cow',jp:'キャット＆カウ',kind:'bw',rest:'p',start:'Bodyweight',yt:'cat cow stretch',img:1,
-    m:{p:['lowback','abs'],s:['midback']},
-    cues:['Quỳ bốn điểm, tay dưới vai','Cong và võng lưng chậm theo nhịp thở']},
-  glutebridge:{name:'Glute Bridge',jp:'グルートブリッジ',kind:'bw',rest:'p',start:'Bodyweight',yt:'glute bridge form',img:1,
-    m:{p:['glutes'],s:['hamstrings','abs']},
-    cues:['Nằm ngửa, gót gần mông','Đẩy hông lên, siết mông 1 giây, không ưỡn lưng']},
 };
 const UNIT = {load:'reps',bw:'reps',time:'giây',task:'phút'};
 
@@ -328,15 +319,8 @@ const DAYS = {
   C:{title:'Day C – Thân trên và mông',short:'C',kind:'gym',warmup:true,ex:[
     ['hipthrust',3,'12'],['seatedrow',3,'12'],['incline',2,'12'],['salat',2,'12'],['revfly',2,'15'],['cablelat',2,'15'],['legcurl',2,'12'],['sideplank',2,'20–30',25]]},
   L:{title:'Full Body nhẹ – khoảng 50% volume',short:'Nhẹ',kind:'gym',light:true,warmup:true,
-    note:'Tuần thi: RIR 4–5, không tập tới mỏi, không thử mức tạ mới.',ex:[
+    note:'Buổi nhẹ: RIR 4–5, không tập tới mỏi, không thử mức tạ mới.',ex:[
     ['hipthrust',2,'12'],['latpd',2,'12'],['seatedrow',1,'12'],['chest',1,'12'],['latraise',1,'15'],['facepull',1,'15'],['deadbug',1,'10']]},
-  ACT:{title:'Kích hoạt cơ nhẹ (20–30 phút)',short:'Kích hoạt',kind:'gym',light:true,
-    note:'Chỉ đánh thức cơ, tạ rất nhẹ, không để mỏi.',ex:[
-    ['walk',1,'5',5],['catcow',1,'10'],['glutebridge',2,'12'],['abduct',1,'15'],['facepull',1,'15'],['deadbug',1,'8']]},
-  COMP:{title:'👑 Ngày thi – Hoa hậu Hữu nghị Việt – Nhật',short:'Ngày thi',kind:'info',info:[
-    'Ăn sáng như mọi ngày, không thử món mới.',
-    'Tuyệt đối không cắt nước, cắt muối, nhịn ăn hay xông hơi.',
-    'Không tập tạ hôm nay. Chúc thi thật tốt!']},
 };
 
 // Không cố định ngày: buổi hôm nay = buổi kế tiếp sau buổi đã tập gần nhất.
@@ -346,16 +330,13 @@ const FIRST_NOTE = 'Buổi đầu tiên: thử tạ nhẹ, ưu tiên học form.
 const CHECKPOINTS = {
   '2026-12-29':'📏 Đo lại TANITA TRƯỚC khi tập (cùng khung giờ, chưa ăn no, chưa tắm). Kiểm tra sức mạnh.',
   '2027-01-10':'📋 Đánh giá cuối giai đoạn phát triển cùng PT.',
-  '2027-01-16':'💬 Kiểm tra phục hồi và tinh thần. Ăn uống bình thường, ngủ sớm.',
 };
 
 const PHASES = [
   {from:'2026-12-16',to:'2026-12-20',n:1,name:'Foundation – Xây nền',rir:'4–5',note:'Học kỹ thuật, xác định mức tạ. Mỗi bài 1–2 set, chưa cần đủ volume.'},
   {from:'2026-12-21',to:'2026-12-27',n:2,name:'Activation – Kích hoạt',rir:'3–4',note:'Tăng dần lên số set trong giáo án nếu phục hồi tốt.'},
   {from:'2026-12-28',to:'2027-01-03',n:3,name:'Development – Phát triển',rir:'2–3',note:'Đủ reps ở mọi set, đúng form → buổi sau tăng tạ nhẹ.'},
-  {from:'2027-01-04',to:'2027-01-10',n:4,name:'Consolidation – Củng cố',rir:'2–3',note:'Duy trì mức tạ, giữ kỹ thuật ổn định.'},
-  {from:'2027-01-11',to:'2027-01-16',n:5,name:'Taper – Giảm tải',rir:'4–5',note:'Giảm volume, phục hồi, tránh đau cơ trước ngày thi.'},
-  {from:'2027-01-17',to:'2027-01-17',n:6,name:'Ngày thi',rir:'–',note:'Không tập tạ.'},
+  {from:'2027-01-04',to:'2027-01-17',n:4,name:'Consolidation – Củng cố',rir:'2–3',note:'Duy trì mức tạ, giữ kỹ thuật ổn định.'},
 ];
 
 const WARMUP = [
@@ -366,12 +347,6 @@ const WARMUP = [
 /* ===================== HÌNH ĐỘNG TỰ VẼ (bài không có ảnh) ===================== */
 const A = (vals, dur, kt) => `<animate attributeName="d" values="${vals}" dur="${dur}s" repeatCount="indefinite"${kt ? ` keyTimes="${kt}"` : ''}/>`;
 const ANIMS = {
-  walk:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><path class="floor" d="M30 113 L130 113"/><g>
-    <circle class="head" cx="80" cy="16" r="9"/><path d="M80 26 L80 66"/>
-    <path d="M80 34 L72 54 L70 70">${A('M80 34 L72 54 L70 70;M80 34 L88 52 L96 64;M80 34 L72 54 L70 70',1.3)}</path>
-    <path class="hl" d="M80 66 L90 88 L98 110">${A('M80 66 L90 88 L98 110;M80 66 L74 89 L64 110;M80 66 L90 88 L98 110',1.3)}</path>
-    <path class="hl" d="M80 66 L74 89 L64 110">${A('M80 66 L74 89 L64 110;M80 66 L90 88 L98 110;M80 66 L74 89 L64 110',1.3)}</path>
-    <path d="M80 34 L88 52 L96 64">${A('M80 34 L88 52 L96 64;M80 34 L72 54 L70 70;M80 34 L88 52 L96 64',1.3)}</path></g></svg>`,
 };
 
 /* ============================ BẢN ĐỒ NHÓM CƠ ============================ */
@@ -526,12 +501,9 @@ const sAt = s => s.startedAt || s.finishedAt || 0;
 const byTime = (a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sAt(a) - sAt(b);
 function sessionsBefore(date){ return Object.values(S.sessions).filter(s => trained(s) && s.date < date).sort(byTime); }
 function sessionsOn(date){ return Object.values(S.sessions).filter(s => s.touched && isGym(s.type) && s.date === date).sort(byTime); }
-// Buổi gợi ý cho một ngày chưa có buổi nào: A → B → C → A…; tuần giảm tải: Nhẹ rồi Kích hoạt; ngày thi: không tập.
+// Buổi gợi ý cho một ngày chưa có buổi nào: A → B → C → A… (buổi Nhẹ không làm đổi vòng).
 function suggestFor(date){
-  if (date === COMP) return {type:'COMP'};
   const prev = sessionsBefore(date), last = prev[prev.length-1] || null;
-  const ph = phaseOf(date);
-  if (ph && ph.n === 5) return {type: prev.some(s => s.type === 'L' && s.date >= ph.from) ? 'ACT' : 'L', last};
   const lastRot = [...prev].reverse().find(s => ROTATION.includes(s.type));
   const type = lastRot ? ROTATION[(ROTATION.indexOf(lastRot.type) + 1) % ROTATION.length] : ROTATION[0];
   return {type, last, lastRot};
@@ -619,10 +591,8 @@ function cardHTML(ex, idx){
 const dname = t => ROTATION.includes(t) ? 'Day '+t : (DAYS[t] ? DAYS[t].short : t);
 // Giải thích vì sao hôm nay gợi ý buổi này
 function whyHTML(sug, date){
-  if (sug.type === 'COMP') return '';
   let h = '';
-  if (sug.type === 'L' || sug.type === 'ACT') h += `<div class="small muted">Tuần giảm tải trước ngày thi: ${sug.type === 'L' ? 'buổi Full Body nhẹ trước, sau đó là buổi Kích hoạt' : 'đã xong buổi Nhẹ, tiếp theo là buổi Kích hoạt'}.</div>`;
-  else if (sug.lastRot) h += `<div class="small muted">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WDL[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)}) → hôm nay tập <b>${esc(dname(sug.type))}</b>.</div>`;
+  if (sug.lastRot) h += `<div class="small muted">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WDL[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)}) → hôm nay tập <b>${esc(dname(sug.type))}</b>.</div>`;
   if (!sug.last) h += `<div class="note">${esc(FIRST_NOTE)}</div>`;
   else if (diffDays(sug.last.date, date) === 1) h += `<div class="note">Hôm qua vừa tập ${esc(dname(sug.last.type))}. Giáo án nên nghỉ 1 ngày giữa 2 buổi; nếu vẫn tập hôm nay thì giữ tạ nhẹ hơn, RIR cao hơn.</div>`;
   return h;
@@ -642,11 +612,11 @@ function renderDay(){
   cur = {key, type, day, session, exs};
 
   let h = '';
-  if (ph) h += `<section class="card phase"><div class="small muted">Giai đoạn ${Math.min(ph.n,5)} · ${dm(ph.from)}–${dm(ph.to)}</div>
+  if (ph) h += `<section class="card phase"><div class="small muted">Giai đoạn ${ph.n} · ${dm(ph.from)}–${dm(ph.to)}</div>
     <div><b>${esc(ph.name)}</b> · RIR mục tiêu <b>${esc(ph.rir)}</b></div><div class="small">${esc(ph.note)}</div></section>`;
   if (CHECKPOINTS[view.date]) h += `<div class="note">${esc(CHECKPOINTS[view.date])}</div>`;
 
-  const chips = [['', `${on.length ? 'Đã ghi' : 'Gợi ý'} (${dname(auto)})`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ'], ['ACT','Kích hoạt']];
+  const chips = [['', `${on.length ? 'Đã ghi' : 'Gợi ý'} (${dname(auto)})`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ']];
   const sel = view.type && DAYS[view.type] ? view.type : '';
   h += `<div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${sel === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 

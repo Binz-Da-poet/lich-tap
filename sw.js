@@ -1,6 +1,6 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Khi thay ảnh hoặc icon, tăng số phiên bản CACHE để điện thoại tải bản mới.
-const CACHE = 'lichtap-v1';
+const CACHE = 'lichtap-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const IMAGES = [
   './img/abduct-0.jpg',
@@ -9,16 +9,12 @@ const IMAGES = [
   './img/cablelat-1.jpg',
   './img/calf-0.jpg',
   './img/calf-1.jpg',
-  './img/catcow-0.jpg',
-  './img/catcow-1.jpg',
   './img/chest-0.jpg',
   './img/chest-1.jpg',
   './img/deadbug-0.jpg',
   './img/deadbug-1.jpg',
   './img/facepull-0.jpg',
   './img/facepull-1.jpg',
-  './img/glutebridge-0.jpg',
-  './img/glutebridge-1.jpg',
   './img/goblet-0.jpg',
   './img/goblet-1.jpg',
   './img/hipthrust-0.jpg',
