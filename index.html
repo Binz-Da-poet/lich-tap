@@ -1404,6 +1404,7 @@ document.addEventListener('visibilitychange', () => {
   if (cur && cur.session && cur.session.startedAt && !cur.session.finishedAt) keepAwake();
   renderHeader();
   flush();
+  pull();
 });
 window.addEventListener('pagehide', save);
 
@@ -1453,12 +1454,90 @@ async function flush(){
 }
 
 setInterval(flush, 30000);
-window.addEventListener('online', flush);
+window.addEventListener('online', () => { flush(); pull(true); });
 function syncStatus(){
   const n = S.queue.length, b = $('#syncBanner');
   const show = n > 0 && !!syncErr;
   b.hidden = !show;
   if (show) b.textContent = `⏳ ${n} mục chưa gửi được lên Google Sheet (${syncErr}). App sẽ tự gửi lại khi có mạng.`;
+}
+
+/* ============ TẢI LỊCH SỬ TỪ GOOGLE SHEET (máy nào mở cũng thấy kết quả mới nhất) ============ */
+// Dữ liệu trên máy luôn được ưu tiên; chỉ thêm những set/buổi mà máy này chưa có.
+const TYPE_BY_TITLE = Object.fromEntries(Object.entries(DAYS).map(([t, d]) => [d.title, t]));
+const EX_BY_NAME = Object.fromEntries(Object.entries(EX).map(([id, e]) => [e.name, id]));
+const parseStamp = s => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?/.exec(String(s ?? ''));
+  return m ? new Date(+m[1], m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0)).getTime() : 0;
+};
+const isEditing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
+let pulling = false, lastPull = 0;
+async function pull(force){
+  const url = SHEET_URL;
+  if (!url || pulling || !navigator.onLine) return;
+  if (!force && Date.now() - lastPull < 60000) return;
+  pulling = true; lastPull = Date.now();
+  try {
+    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
+    const j = await res.json();
+    if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
+  } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
+  pulling = false;
+}
+function mergeRemote(j){
+  let changed = false;
+  // buổi đang tập dở trên máy này thì để yên, lần tải sau sẽ gộp
+  const busyKey = cur && (F.open || isEditing()) ? cur.key : null;
+  const pendingDel = new Set(S.queue.filter(q => q.t === 'set' && q.del).map(q => q.id));
+  const pendingSes = new Set(S.queue.filter(q => q.t === 'session').map(q => q.key));
+  const known = new Set();
+  for (const s of Object.values(S.sessions)) for (const rows of Object.values(s.sets)) for (const r of rows) known.add(r.id);
+  const getS = (date, type) => {
+    const key = date + '_' + type;
+    return S.sessions[key] || (S.sessions[key] = {key, date, type, title:DAYS[type].title, sets:{}, warmup:[], note:'', startedAt:0, finishedAt:0, touched:false});
+  };
+  // Log: [Ngày, Buổi, Bài tập, Set, kg, Reps, Trái, Phải, Đơn vị, RIR, Nghỉ, Ghi lúc, id]
+  const sets = j.log.map(r => ({date:String(r[0] ?? '').slice(0,10), type:TYPE_BY_TITLE[r[1]], exId:EX_BY_NAME[r[2]], setNo:parseInt(r[3], 10),
+      kg:String(r[4] ?? ''), v:String(r[5] ?? ''), l:String(r[6] ?? ''), r:String(r[7] ?? ''), rir:String(r[9] ?? ''), rest:String(r[10] ?? ''), at:r[11], id:String(r[12] ?? '')}))
+    .filter(x => x.id && x.type && x.exId && x.setNo > 0 && /^\d{4}-\d\d-\d\d$/.test(x.date) && !known.has(x.id) && !pendingDel.has(x.id) && x.date+'_'+x.type !== busyKey)
+    .sort((a,b) => a.setNo - b.setNo);
+  const pads = new Map();
+  for (const x of sets) {
+    const day = DAYS[x.type], s = getS(x.date, x.type);
+    const ex = exItems(day).find(e => e.id === x.exId) || Object.assign({id:x.exId}, EX[x.exId], {sets:0, target:''});
+    const list = s.sets[x.exId] || (s.sets[x.exId] = []);
+    const row = {id:x.id, kg:x.kg, v:x.v, l:x.l, r:x.r, rir:x.rir, done:true, doneAt:parseStamp(x.at) || parseStamp(x.date), rest:x.rest};
+    const i = x.setNo - 1;
+    while (list.length < i) list.push(newRow(ex, null, list.length));
+    if (i === list.length) list.push(row);
+    else if (!list[i].done) list[i] = row; // thay hàng còn trống
+    else { const k = list.findIndex(r => !r.done); if (k >= 0) list[k] = row; else list.push(row); }
+    if (!s.startedAt || row.doneAt < s.startedAt) s.startedAt = row.doneAt;
+    s.touched = true; known.add(x.id); changed = true;
+    pads.set(s.key + '|' + ex.id, {s, ex, day});
+  }
+  // đủ số set theo giáo án; set chưa làm điền sẵn theo set đã làm trong buổi
+  for (const {s, ex, day} of pads.values()) {
+    const list = s.sets[ex.id], done = list.filter(r => r.done), n = ex.sets ? plannedSets(ex, day, s.date) : 0;
+    for (let i = 0; i < list.length; i++) if (!list[i].done && list[i].kg === '' && done.length) list[i] = newRow(ex, {rows:done}, i);
+    while (list.length < n) list.push(newRow(ex, {rows:done}, list.length));
+  }
+  // Sessions: [Ngày, Buổi, Bắt đầu, Kết thúc, Thời lượng, Số set, Khởi động, Ghi chú, Cập nhật, id]
+  for (const r of j.sessions) {
+    const key = String(r[9] ?? ''), m = /^(\d{4}-\d\d-\d\d)_([A-Z]+)$/.exec(key);
+    if (!m || !DAYS[m[2]] || pendingSes.has(key) || key === busyKey) continue;
+    const s = getS(m[1], m[2]);
+    const st = parseStamp(r[2]), en = parseStamp(r[3]), note = String(r[7] ?? ''), w = /^(\d+)\//.exec(String(r[6] ?? ''));
+    if (st && !s.startedAt) { s.startedAt = st; s.touched = changed = true; }
+    if (en && !s.finishedAt) { s.finishedAt = en; s.touched = changed = true; }
+    if (note && !s.note) { s.note = note; s.touched = changed = true; }
+    if (w && +w[1] > 0 && !(s.warmup || []).some(Boolean)) { s.warmup = WARMUP.map((_, i) => i < +w[1]); s.touched = changed = true; }
+  }
+  return changed;
+}
+function refreshAfterPull(){
+  if (F.open || isEditing()) return; // không vẽ lại khi đang tập / đang gõ
+  if (view.tab === 'cal') renderCal(); else renderDay();
 }
 
 /* ============================== KHỞI ĐỘNG ============================== */
@@ -1468,6 +1547,7 @@ restoreRest();
 try { if (cur && cur.session && sessionStorage.getItem('hh-focus') === cur.key) openFocus(); } catch(e) {}
 try { if (!localStorage.getItem(ONB_KEY)) openOnb(); } catch(e) {} // lần đầu mở app: hiện hướng dẫn
 flush();
+pull(true);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
