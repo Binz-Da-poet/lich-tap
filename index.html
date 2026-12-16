@@ -281,8 +281,10 @@ html.onbing,html.onbing body{overflow:hidden}
 .onb-skip{border:none;background:none;color:var(--muted);font-weight:700;font-size:15px;min-height:44px;padding:0 8px}
 .onb-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .onb-track::-webkit-scrollbar{display:none}
-.onb-slide{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:8px calc(26px + var(--sar)) 12px calc(26px + var(--sal));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.onb-slide > *{max-width:440px;width:100%}
+.onb-slide{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:8px calc(26px + var(--sar)) 12px calc(26px + var(--sal));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
+.onb-slide > *{max-width:440px;width:100%;flex:none}
+.onb-slide > :first-child{margin-top:auto}
+.onb-slide > :last-child{margin-bottom:auto}
 .onb-icon{width:92px;height:92px;border-radius:30px;background:var(--grad);display:grid;place-items:center;font-size:44px;margin:0 auto 18px;box-shadow:0 16px 34px -12px rgba(176,40,140,.6)}
 .onb-step{font-size:12px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
 .onb-slide h2{font-size:27px;margin:0 0 10px;line-height:1.15}
@@ -309,6 +311,8 @@ html.onbing,html.onbing body{overflow:hidden}
 .dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:all .25s}
 .dots i.on{width:26px;background:var(--acc)}
 .onb-foot .primary{margin:0}
+
+@media (max-height:720px){.onb-icon{width:64px;height:64px;border-radius:22px;font-size:30px;margin-bottom:10px}.onb-slide h2{font-size:23px;margin-bottom:6px}.onb-slide p{font-size:15px;margin-bottom:6px}.mock{margin-top:12px}.onb-list li{padding:9px 12px;margin:6px 0;font-size:14px}.onb-foot{gap:12px}}
 
 /* ---------- bottom nav (floating) ---------- */
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));z-index:30;display:flex;gap:4px;width:min(calc(100% - 32px),360px);
@@ -956,7 +960,8 @@ $('#dayView').addEventListener('click', e => {
     if (c) expanded.delete(ex.id); else expanded.add(ex.id);
   } else if (act === 'add') {
     const rows = cur.session.sets[ex.id];
-    const prev = rows[rows.length-1];
+    // chép số từ set gần nhất đã nhập (ưu tiên set đã xong), không phải hàng trống cuối cùng
+    const prev = [...rows].reverse().find(r => r.done) || [...rows].reverse().find(r => String(r.kg ?? '') !== '' || String(r.v ?? '') !== '') || null;
     rows.push(prev ? {...newRow(ex, null, 0), kg:prev.kg, v:prev.v, l:prev.l, r:prev.r} : newRow(ex, lastFor(ex.id, cur.key), 0));
     touch(); save();
     card.querySelector('.sets').insertAdjacentHTML('beforeend', rowHTML(ex, rows[rows.length-1], rows.length-1));
