@@ -978,7 +978,7 @@ function toggleSet(ex, i){
   unlockAudio();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // ẩn bàn phím
   if (!row.done) {
-    if (ex.kind === 'load' && String(row.kg ?? '').trim() !== '' && !isValidNum(row.kg, true)) {
+    if (ex.kind === 'load' && !isValidNum(row.kg, false)) { // bài có tạ: bắt buộc nhập kg > 0
       el.querySelector('[data-f="kg"]').focus();
       shake(el); return;
     }
@@ -1171,7 +1171,7 @@ function focusSend(){
   const {f, ex, i, row} = focusRow(); if (!f) return;
   unlockAudio();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  if (ex.kind === 'load' && String(row.kg ?? '').trim() !== '' && !isValidNum(row.kg, true)) {
+  if (ex.kind === 'load' && !isValidNum(row.kg, false)) { // bài có tạ: bắt buộc nhập kg > 0
     f.querySelector('[data-f="kg"]').focus(); shake(f); return;
   }
   const miss = (ex.uni ? ['l','r'] : ['v']).find(k => !isValidNum(row[k], false));
@@ -1378,6 +1378,7 @@ function unlockAudio(){
 }
 function alertDone(){
   if (navigator.vibrate) navigator.vibrate([400,150,400,150,400]);
+  else [0, 300, 600].forEach(ms => setTimeout(haptic, ms)); // iPhone (iOS 18+): 3 nhịp rung nhẹ cùng 3 tiếng bíp
   if (!audioCtx) return;
   try {
     if (audioCtx.state === 'suspended') audioCtx.resume();
