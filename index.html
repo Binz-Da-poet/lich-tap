@@ -204,8 +204,6 @@ ul.info li{margin:4px 0}
 .cal-row.today .d small{color:#fff;opacity:.85}
 .cal-row.today .s{background:rgba(255,255,255,.22);color:#fff}
 .cal-row.fin .s{color:var(--ok);background:var(--ok-soft)}
-.backup-actions{display:flex;gap:8px;margin-top:10px}
-.backup-actions button{flex:1;font-size:14px}
 
 /* ---------- focus mode ---------- */
 html.focusing,html.focusing body{overflow:hidden}
@@ -221,30 +219,30 @@ html.focusing,html.focusing body{overflow:hidden}
 .segs i b{display:block;height:100%;background:var(--grad);transition:width .4s}
 .segs i.cur{background:color-mix(in srgb,var(--acc) 25%,var(--line))}
 .flabel{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
-.focus .demo{aspect-ratio:2/1;border-radius:24px}
-.fname{margin:14px 2px 0}
+.focus .demo{aspect-ratio:16/7;border-radius:22px}
+.fname{margin:10px 2px 0}
 .fname .eyebrow{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
-.fname h2{margin:2px 0 0;font-size:26px}
-.fmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
-.fmeta div{background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px}
+.fname h2{margin:2px 0 0;font-size:23px}
+.fmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.fmeta div{background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:8px 10px}
 .fmeta small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
-.fmeta b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fmeta b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fmeta b span{font-size:14px;color:var(--muted);font-weight:600}
-.fform{margin-top:14px}
-.fform h3{margin:0 0 6px}
-.stp{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.fform{margin-top:10px;padding:12px 14px}
+.fform h3{margin:0 0 4px}
+.stp{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
 .stp > small{flex:1;font-size:15px;font-weight:700;color:var(--ink)}
 .stp-in{display:flex;align-items:center;gap:6px}
-.stp-in button{width:48px;height:48px;border-radius:50%;border:none;background:var(--fill);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
-.stp-in input{width:86px;height:52px;border:none;border-radius:14px;background:transparent;text-align:center;font-size:30px;font-weight:800;padding:0;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
-.rirhead{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 8px}
+.stp-in button{width:46px;height:46px;border-radius:50%;border:none;background:var(--fill);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
+.stp-in input{width:84px;height:48px;border:none;border-radius:14px;background:transparent;text-align:center;font-size:28px;font-weight:800;padding:0;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+.rirhead{display:flex;align-items:baseline;justify-content:space-between;margin:10px 0 6px}
 .rirhead span{font-size:15px;font-weight:700}
 .rirhead small{font-size:12px;font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:3px 9px}
 .rirs{display:flex;gap:4px;background:var(--fill);border-radius:16px;padding:4px}
-.rirs button{flex:1;min-width:0;min-height:48px;border:none;border-radius:12px;background:transparent;font-size:18px;font-weight:800;color:var(--muted)}
+.rirs button{flex:1;min-width:0;min-height:46px;border:none;border-radius:12px;background:transparent;font-size:18px;font-weight:800;color:var(--muted)}
 .rirs button.on{background:var(--card);color:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .rirhint{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:6px 4px 0}
-.factions{position:sticky;bottom:0;margin:16px -14px 0;padding:12px 14px calc(var(--sab) + 12px);background:linear-gradient(to bottom,transparent,var(--bg) 22%)}
+.factions{position:sticky;bottom:0;margin:10px -14px 0;padding:10px 14px calc(var(--sab) + 10px);background:linear-gradient(to bottom,transparent,var(--bg) 22%)}
 .factions .primary{margin-top:0}
 .linkbtn{display:block;margin:4px auto 0;border:none;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:40px}
 .ftimer{text-align:center;margin:8px 0 0}
@@ -680,10 +678,11 @@ function touch(){ if (cur) cur.session.touched = true; }
 // Buổi được tính là "đã tập" khi có ít nhất 1 set xong hoặc đã bấm Hoàn thành.
 const isGym = t => DAYS[t] && DAYS[t].kind === 'gym';
 const trained = s => s.touched && isGym(s.type) && (countDone(s) > 0 || s.finishedAt);
+const hasLogged = s => s.touched && isGym(s.type) && (countDone(s) > 0 || s.finishedAt || !!(s.note && s.note.trim()) || !!(s.warmup && s.warmup.some(Boolean)));
 const sAt = s => s.startedAt || s.finishedAt || 0;
 const byTime = (a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sAt(a) - sAt(b);
 function sessionsBefore(date){ return Object.values(S.sessions).filter(s => trained(s) && s.date < date).sort(byTime); }
-function sessionsOn(date){ return Object.values(S.sessions).filter(s => s.touched && isGym(s.type) && s.date === date).sort(byTime); }
+function sessionsOn(date){ return Object.values(S.sessions).filter(s => hasLogged(s) && s.date === date).sort(byTime); }
 // Buổi gợi ý cho một ngày chưa có buổi nào: A → B → C → A… (buổi Nhẹ không làm đổi vòng).
 function suggestFor(date){
   const prev = sessionsBefore(date), last = prev[prev.length-1] || null;
@@ -886,10 +885,6 @@ function renderCal(){
       <span class="t">${esc(DAYS[s.type].title)}${dur ? `<small class="muted" style="display:block">${esc(dur.slice(3))}</small>` : ''}</span>
       <span class="s">${esc(status)}</span></button>`;
   }
-  h += `<section class="card"><h3>Sao lưu dữ liệu</h3>
-    <p class="small muted" style="margin:4px 0 0">Xuất file dự phòng hoặc khôi phục lại lịch sử khi đổi điện thoại / xoá dữ liệu trình duyệt.</p>
-    <div class="backup-actions"><button class="secondary" id="exportBtn">⬇ Xuất sao lưu</button><button class="secondary" id="importBtn">⬆ Khôi phục</button></div>
-    <input type="file" id="importFile" accept="application/json,.json" hidden></section>`;
   $('#calView').innerHTML = h;
 }
 
@@ -1051,45 +1046,8 @@ $('#nextDay').onclick = () => goDate(addDays(view.date, 1));
 $('#todayBtn').onclick = () => goDate(today());
 document.querySelectorAll('.bnav [data-tab]').forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) window.scrollTo({top:0, behavior:'smooth'}); else { showTab(b.dataset.tab); if (b.dataset.tab === 'day') window.scrollTo(0,0); } });
 $('#calView').addEventListener('click', e => {
-  if (e.target.id === 'exportBtn') { exportBackup(); return; }
-  if (e.target.id === 'importBtn') { $('#importFile').click(); return; }
   const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date, b.dataset.type);
 });
-$('#calView').addEventListener('change', e => {
-  if (e.target.id === 'importFile' && e.target.files[0]) { importBackup(e.target.files[0]); e.target.value = ''; }
-});
-function exportBackup(){
-  const out = {version:1, exportedAt:new Date().toISOString(), sessions:{}, queue:S.queue};
-  for (const [k,s] of Object.entries(S.sessions)) if (s.touched) out.sessions[k] = s;
-  const blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `lichtap-backup-${today()}.json`;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-function importBackup(file){
-  const fr = new FileReader();
-  fr.onload = () => {
-    try {
-      const data = JSON.parse(fr.result);
-      if (!data || typeof data.sessions !== 'object' || Array.isArray(data.sessions)) throw new Error('File không đúng định dạng sao lưu.');
-      const count = Object.keys(data.sessions).length;
-      if (!confirm(`Khôi phục ${count} buổi tập từ file này? Các buổi trùng ngày/loại sẽ được cập nhật theo bản sao lưu.`)) return;
-      Object.assign(S.sessions, data.sessions);
-      if (Array.isArray(data.queue)) {
-        for (const item of data.queue) {
-          if (item && item._k && !S.queue.some(q => q._k === item._k)) S.queue.push(item);
-        }
-      }
-      save(); renderCal(); syncStatus(); flush();
-      alert(`Đã khôi phục ${count} buổi tập.`);
-    } catch(err) {
-      alert('Không đọc được file sao lưu: ' + (err.message || err));
-    }
-  };
-  fr.readAsText(file);
-}
 
 /* ===================== CHẾ ĐỘ TẬP: TỪNG BÀI, TỪNG SET ===================== */
 // Bấm "Bắt đầu tập": hiện 1 set → nhập kg/reps/RIR → Gửi → đồng hồ nghỉ của bài đó → set tiếp theo.
@@ -1218,7 +1176,11 @@ function focusSend(){
   }
   const miss = (ex.uni ? ['l','r'] : ['v']).find(k => !isValidNum(row[k], false));
   if (miss) { f.querySelector(`[data-f="${miss}"]`).focus(); shake(f); return; }
-  if (needsRir(ex) && String(row.rir ?? '') === '') { shake(f.querySelector('.rirs')); return; }
+  if (needsRir(ex) && String(row.rir ?? '') === '') {
+    const rirs = f.querySelector('.rirs');
+    if (rirs) rirs.scrollIntoView({behavior:'smooth', block:'center'});
+    shake(rirs); return;
+  }
   markDone(ex, i);
   const nx = nextPos();
   if (nx) { startRest(restFor(ex), `Tiếp: ${nx.ex.name} – set ${nx.i+1}`, cur.key); F.phase = 'rest'; }
