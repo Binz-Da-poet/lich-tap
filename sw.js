@@ -1,0 +1,90 @@
+// Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
+// Khi thay ảnh hoặc icon, tăng số phiên bản CACHE để điện thoại tải bản mới.
+const CACHE = 'lichtap-v1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const IMAGES = [
+  './img/abduct-0.jpg',
+  './img/abduct-1.jpg',
+  './img/cablelat-0.jpg',
+  './img/cablelat-1.jpg',
+  './img/calf-0.jpg',
+  './img/calf-1.jpg',
+  './img/catcow-0.jpg',
+  './img/catcow-1.jpg',
+  './img/chest-0.jpg',
+  './img/chest-1.jpg',
+  './img/deadbug-0.jpg',
+  './img/deadbug-1.jpg',
+  './img/facepull-0.jpg',
+  './img/facepull-1.jpg',
+  './img/glutebridge-0.jpg',
+  './img/glutebridge-1.jpg',
+  './img/goblet-0.jpg',
+  './img/goblet-1.jpg',
+  './img/hipthrust-0.jpg',
+  './img/hipthrust-1.jpg',
+  './img/incline-0.jpg',
+  './img/incline-1.jpg',
+  './img/latpd-0.jpg',
+  './img/latpd-1.jpg',
+  './img/latraise-0.jpg',
+  './img/latraise-1.jpg',
+  './img/legcurl-0.jpg',
+  './img/legcurl-1.jpg',
+  './img/legpress-0.jpg',
+  './img/legpress-1.jpg',
+  './img/pallof-0.jpg',
+  './img/pallof-1.jpg',
+  './img/rdl-0.jpg',
+  './img/rdl-1.jpg',
+  './img/revfly-0.jpg',
+  './img/revfly-1.jpg',
+  './img/sacr-0.jpg',
+  './img/sacr-1.jpg',
+  './img/salat-0.jpg',
+  './img/salat-1.jpg',
+  './img/seatedrow-0.jpg',
+  './img/seatedrow-1.jpg',
+  './img/sideplank-0.jpg',
+  './img/sideplank-1.jpg',
+  './img/split-0.jpg',
+  './img/split-1.jpg',
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(CORE);
+    await Promise.all(IMAGES.map(u => c.add(u).catch(() => {})));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // Google Sheet đi thẳng ra mạng
+
+  // Trang chính: ưu tiên mạng để luôn có bản mới, mất mạng thì dùng bản đã lưu
+  if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
+    e.respondWith(fetch(req).then(res => {
+      const copy = res.clone();
+      caches.open(CACHE).then(c => c.put('./index.html', copy));
+      return res;
+    }).catch(() => caches.match('./index.html')));
+    return;
+  }
+  // Ảnh, icon: ưu tiên bản đã lưu
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+    if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
+    return res;
+  })));
+});
