@@ -219,7 +219,7 @@ footer{font-size:13px;color:var(--muted);text-align:center;margin:20px 0}
 
 <nav class="bnav">
   <button data-tab="day" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Buổi tập</button>
-  <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Lịch 33 ngày</button>
+  <button data-tab="cal"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Lịch sử</button>
 </nav>
 
 <label class="vh" id="hapticLbl" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
@@ -227,14 +227,11 @@ footer{font-size:13px;color:var(--muted);text-align:center;margin:20px 0}
 <dialog id="zoom"><div id="zoomBody"></div></dialog>
 
 <script>
-/* ======================================================================
-   CẤU HÌNH: dán link Web App của Google Apps Script vào đây trước khi
-   đưa web lên mạng, để học viên không cần tự cài đặt.
-   ====================================================================== */
-const DEFAULT_SHEET_URL = 'https://script.google.com/macros/s/AKfycbwszkRSK0XAMYU7ArHU__8kU0djGGv8Lx0Gxox4KDfKwz089ZnC5h_-iw3RgoKNiavb/exec';
+// Link Web App của Google Apps Script nhận log (Sheet "Log tập – Hoa hậu")
+const SHEET_URL ='https://script.google.com/macros/s/AKfycbwszkRSK0XAMYU7ArHU__8kU0djGGv8Lx0Gxox4KDfKwz089ZnC5h_-iw3RgoKNiavb/exec';
 
 /* ============================ DỮ LIỆU GIÁO ÁN ============================ */
-const START = '2026-12-16', COMP = '2027-01-17';
+const COMP = '2027-01-17';
 
 const MUSCLE = {
   glutes:'Mông', glute_med:'Mông nhỡ (hông ngoài)', quads:'Đùi trước', hamstrings:'Đùi sau', adductors:'Đùi trong',
@@ -336,28 +333,17 @@ const DAYS = {
   ACT:{title:'Kích hoạt cơ nhẹ (20–30 phút)',short:'Kích hoạt',kind:'gym',light:true,
     note:'Chỉ đánh thức cơ, tạ rất nhẹ, không để mỏi.',ex:[
     ['walk',1,'5',5],['catcow',1,'10'],['glutebridge',2,'12'],['abduct',1,'15'],['facepull',1,'15'],['deadbug',1,'8']]},
-  REST:{title:'Nghỉ ngơi',short:'Nghỉ',kind:'info',info:[
-    'Nghỉ ngơi hoàn toàn hoặc đi bộ nhẹ 20–30 phút.',
-    'Ăn đủ: khoảng 1.800 kcal, 85 g protein, không cắt tinh bột.',
-    'Ngủ 7–9 giờ, uống 1.5–2 L nước.']},
   COMP:{title:'👑 Ngày thi – Hoa hậu Hữu nghị Việt – Nhật',short:'Ngày thi',kind:'info',info:[
     'Ăn sáng như mọi ngày, không thử món mới.',
     'Tuyệt đối không cắt nước, cắt muối, nhịn ăn hay xông hơi.',
     'Không tập tạ hôm nay. Chúc thi thật tốt!']},
-  NONE:{title:'Ngoài lịch 33 ngày',short:'—',kind:'info',info:[
-    'Ngày này không có trong lịch. Chọn một buổi ở trên nếu muốn tập bù.']},
 };
 
-const PLAN = {
-  '2026-12-16':'A','2026-12-17':'REST','2026-12-18':'B','2026-12-19':'REST','2026-12-20':'C',
-  '2026-12-21':'REST','2026-12-22':'A','2026-12-23':'REST','2026-12-24':'B','2026-12-25':'REST','2026-12-26':'C','2026-12-27':'REST',
-  '2026-12-28':'REST','2026-12-29':'A','2026-12-30':'REST','2026-12-31':'B','2027-01-01':'REST','2027-01-02':'C','2027-01-03':'REST',
-  '2027-01-04':'REST','2027-01-05':'A','2027-01-06':'REST','2027-01-07':'B','2027-01-08':'REST','2027-01-09':'C','2027-01-10':'REST',
-  '2027-01-11':'REST','2027-01-12':'L','2027-01-13':'REST','2027-01-14':'ACT','2027-01-15':'REST','2027-01-16':'REST','2027-01-17':'COMP',
-};
+// Không cố định ngày: buổi hôm nay = buổi kế tiếp sau buổi đã tập gần nhất.
+const ROTATION = ['A','B','C'];
+const FIRST_NOTE = 'Buổi đầu tiên: thử tạ nhẹ, ưu tiên học form. Ở các bài 1 bên, so sánh sức tay trái và tay phải rồi ghi vào ghi chú.';
 
 const CHECKPOINTS = {
-  '2026-12-16':'Buổi đầu tiên: thử tạ nhẹ, ưu tiên học form. Ở các bài 1 bên, so sánh sức tay trái và tay phải rồi ghi vào ghi chú.',
   '2026-12-29':'📏 Đo lại TANITA TRƯỚC khi tập (cùng khung giờ, chưa ăn no, chưa tắm). Kiểm tra sức mạnh.',
   '2027-01-10':'📋 Đánh giá cuối giai đoạn phát triển cùng PT.',
   '2027-01-16':'💬 Kiểm tra phục hồi và tinh thần. Ăn uống bình thường, ngủ sớm.',
@@ -471,17 +457,14 @@ const STORE = 'hh-tracker-v1';
 const S = (() => {
   let j = null;
   try { j = JSON.parse(localStorage.getItem(STORE)); } catch(e) {}
-  j = j && j.sessions ? j : {sessions:{}, queue:[], cfg:{}};
-  j.queue = j.queue || [];
-  j.cfg = Object.assign({url:'', restC:90, restI:60, sound:true}, j.cfg || {});
-  return j;
+  j = j && j.sessions ? j : {sessions:{}, queue:[]};
+  return {sessions:j.sessions, queue:j.queue || []};
 })();
 function save(){
-  const out = {cfg:S.cfg, queue:S.queue, sessions:{}};
+  const out = {queue:S.queue, sessions:{}};
   for (const [k,s] of Object.entries(S.sessions)) if (s.touched) out.sessions[k] = s;
   try { localStorage.setItem(STORE, JSON.stringify(out)); } catch(e) { alert('Không lưu được dữ liệu trên máy: '+e.message); }
 }
-const sheetUrl = () => DEFAULT_SHEET_URL.trim();
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 /* ============================== TRẠNG THÁI ============================== */
@@ -534,6 +517,25 @@ function newRow(ex, last, i){
           rir:'', done:false, doneAt:0, rest:''};
 }
 function touch(){ if (cur) cur.session.touched = true; }
+
+/* ===================== CHỌN BUỔI THEO BUỔI TRƯỚC ===================== */
+// Buổi được tính là "đã tập" khi có ít nhất 1 set xong hoặc đã bấm Hoàn thành.
+const isGym = t => DAYS[t] && DAYS[t].kind === 'gym';
+const trained = s => s.touched && isGym(s.type) && (countDone(s) > 0 || s.finishedAt);
+const sAt = s => s.startedAt || s.finishedAt || 0;
+const byTime = (a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : sAt(a) - sAt(b);
+function sessionsBefore(date){ return Object.values(S.sessions).filter(s => trained(s) && s.date < date).sort(byTime); }
+function sessionsOn(date){ return Object.values(S.sessions).filter(s => s.touched && isGym(s.type) && s.date === date).sort(byTime); }
+// Buổi gợi ý cho một ngày chưa có buổi nào: A → B → C → A…; tuần giảm tải: Nhẹ rồi Kích hoạt; ngày thi: không tập.
+function suggestFor(date){
+  if (date === COMP) return {type:'COMP'};
+  const prev = sessionsBefore(date), last = prev[prev.length-1] || null;
+  const ph = phaseOf(date);
+  if (ph && ph.n === 5) return {type: prev.some(s => s.type === 'L' && s.date >= ph.from) ? 'ACT' : 'L', last};
+  const lastRot = [...prev].reverse().find(s => ROTATION.includes(s.type));
+  const type = lastRot ? ROTATION[(ROTATION.indexOf(lastRot.type) + 1) % ROTATION.length] : ROTATION[0];
+  return {type, last, lastRot};
+}
 
 /* ============================== GIAO DIỆN ============================== */
 function renderHeader(){
@@ -614,10 +616,24 @@ function cardHTML(ex, idx){
   </article>`;
 }
 
+const dname = t => ROTATION.includes(t) ? 'Day '+t : (DAYS[t] ? DAYS[t].short : t);
+// Giải thích vì sao hôm nay gợi ý buổi này
+function whyHTML(sug, date){
+  if (sug.type === 'COMP') return '';
+  let h = '';
+  if (sug.type === 'L' || sug.type === 'ACT') h += `<div class="small muted">Tuần giảm tải trước ngày thi: ${sug.type === 'L' ? 'buổi Full Body nhẹ trước, sau đó là buổi Kích hoạt' : 'đã xong buổi Nhẹ, tiếp theo là buổi Kích hoạt'}.</div>`;
+  else if (sug.lastRot) h += `<div class="small muted">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WDL[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)}) → hôm nay tập <b>${esc(dname(sug.type))}</b>.</div>`;
+  if (!sug.last) h += `<div class="note">${esc(FIRST_NOTE)}</div>`;
+  else if (diffDays(sug.last.date, date) === 1) h += `<div class="note">Hôm qua vừa tập ${esc(dname(sug.last.type))}. Giáo án nên nghỉ 1 ngày giữa 2 buổi; nếu vẫn tập hôm nay thì giữ tạ nhẹ hơn, RIR cao hơn.</div>`;
+  return h;
+}
+
 function renderDay(){
   renderHeader();
-  const sched = PLAN[view.date] || null;
-  const type = view.type || sched || 'NONE';
+  const on = sessionsOn(view.date);
+  const sug = suggestFor(view.date);
+  const auto = on.length ? on[on.length-1].type : sug.type;
+  const type = view.type && DAYS[view.type] ? view.type : auto;
   const day = DAYS[type];
   const ph = phaseOf(view.date);
   const exs = exItems(day);
@@ -630,11 +646,13 @@ function renderDay(){
     <div><b>${esc(ph.name)}</b> · RIR mục tiêu <b>${esc(ph.rir)}</b></div><div class="small">${esc(ph.note)}</div></section>`;
   if (CHECKPOINTS[view.date]) h += `<div class="note">${esc(CHECKPOINTS[view.date])}</div>`;
 
-  const chips = [['', `Theo lịch${sched ? ' ('+DAYS[sched].short+')' : ''}`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ']];
-  h += `<div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${(view.type || '') === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
+  const chips = [['', `${on.length ? 'Đã ghi' : 'Gợi ý'} (${dname(auto)})`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ'], ['ACT','Kích hoạt']];
+  const sel = view.type && DAYS[view.type] ? view.type : '';
+  h += `<div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${sel === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
   h += `<div class="daytitle"><h2>${esc(day.title)}</h2>${session ? '<span class="progress" id="progress"></span>' : ''}</div>`;
   if (session) h += `<div class="pbar"><i id="pbar"></i></div>`;
+  if (!on.length && type === sug.type) h += whyHTML(sug, view.date);
   if (day.note) h += `<div class="small muted">${esc(day.note)}</div>`;
 
   if (day.kind === 'info') {
@@ -689,22 +707,22 @@ function updateFinish(){
   $('#finishMsg').textContent = s.finishedAt ? `✓ Đã hoàn thành lúc ${hm(s.finishedAt)} ${dm(ymd(new Date(s.finishedAt)))} · ${countDone(s)} set` : '';
 }
 
+// Lịch sử: các buổi đã tập (mới nhất ở trên) + buổi kế tiếp
 function renderCal(){
   const t = today();
-  let h = '', lastPh = null;
-  for (let d = START; d <= COMP; d = addDays(d,1)) {
-    const ph = phaseOf(d);
-    if (ph && ph !== lastPh) { h += `<div class="cal-phase">${ph.n <= 5 ? 'Giai đoạn '+ph.n+' · ' : ''}${esc(ph.name)}</div>`; lastPh = ph; }
-    const type = PLAN[d], day = DAYS[type];
-    const ss = Object.values(S.sessions).filter(s => s.touched && s.date === d && DAYS[s.type]);
-    const done = ss.reduce((a,s) => a + countDone(s), 0);
-    const fin = ss.some(s => s.finishedAt);
-    const extra = ss.filter(s => s.type !== type).map(s => DAYS[s.type] ? DAYS[s.type].short : s.type);
-    const status = fin ? `✓ ${done} set` : done ? `${done} set…` : (d === t ? 'Hôm nay' : '');
-    const dd = parseD(d);
-    h += `<button class="cal-row${d === t ? ' today' : ''}${fin ? ' fin' : ''}${day.kind === 'info' ? ' off' : ''}" data-date="${d}">
-      <span class="d">${dm(d)}<small>${WD[dd.getDay()]}</small></span>
-      <span class="t">${esc(day.title)}${extra.length ? ` <span class="muted small">(+ ${esc(extra.join(', '))})</span>` : ''}${CHECKPOINTS[d] && d !== START ? ' <span class="small">📌</span>' : ''}</span>
+  const on = sessionsOn(t), next = on.length ? on[on.length-1].type : suggestFor(t).type;
+  let h = `<button class="cal-row today" data-date="${t}"><span class="d">${dm(t)}<small>${WD[parseD(t).getDay()]}</small></span>
+    <span class="t">${on.length ? 'Hôm nay' : 'Buổi tiếp theo'}: <b>${esc(DAYS[next].title)}</b></span><span class="s">Mở ›</span></button>`;
+  const all = Object.values(S.sessions).filter(s => s.touched && isGym(s.type) && (countDone(s) > 0 || s.finishedAt || s.note)).sort(byTime).reverse();
+  if (!all.length) h += `<p class="muted" style="text-align:center;margin:24px 0">Chưa có buổi tập nào được ghi.</p>`;
+  else h += `<div class="cal-phase">Đã tập · ${all.filter(trained).length} buổi</div>`;
+  for (const s of all) {
+    const done = countDone(s), dd = parseD(s.date);
+    const status = s.finishedAt ? `✓ ${done} set` : `${done} set…`;
+    const dur = s.startedAt && s.finishedAt ? ` · ${Math.round((s.finishedAt - s.startedAt)/60000)} phút` : '';
+    h += `<button class="cal-row${s.finishedAt ? ' fin' : ''}" data-date="${s.date}" data-type="${s.type}">
+      <span class="d">${dm(s.date)}<small>${WD[dd.getDay()]}</small></span>
+      <span class="t">${esc(DAYS[s.type].title)}${dur ? `<small class="muted" style="display:block">${esc(dur.slice(3))}</small>` : ''}</span>
       <span class="s">${esc(status)}</span></button>`;
   }
   $('#calView').innerHTML = h;
@@ -715,10 +733,10 @@ function showTab(tab){
   document.querySelectorAll('.bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#dayView').hidden = tab !== 'day';
   $('#calView').hidden = tab !== 'cal';
-  if (tab === 'cal') { renderCal(); const el = document.querySelector('.cal-row.today'); if (el) el.scrollIntoView({block:'center'}); }
+  if (tab === 'cal') { renderCal(); window.scrollTo(0,0); }
   else renderDay();
 }
-function goDate(d){ view.date = d; view.type = null; expanded.clear(); showTab('day'); window.scrollTo(0,0); }
+function goDate(d, type){ view.date = d; view.type = type || null; expanded.clear(); showTab('day'); window.scrollTo(0,0); }
 
 /* ============================== PHÓNG TO ============================== */
 function openZoom(exId){
@@ -855,7 +873,7 @@ $('#prevDay').onclick = () => goDate(addDays(view.date, -1));
 $('#nextDay').onclick = () => goDate(addDays(view.date, 1));
 $('#todayBtn').onclick = () => goDate(today());
 document.querySelectorAll('.bnav [data-tab]').forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) window.scrollTo({top:0, behavior:'smooth'}); else { showTab(b.dataset.tab); if (b.dataset.tab === 'day') window.scrollTo(0,0); } });
-$('#calView').addEventListener('click', e => { const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date); });
+$('#calView').addEventListener('click', e => { const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date, b.dataset.type); });
 
 /* ============================ ĐỒNG HỒ NGHỈ ============================ */
 const REST_SEC = {c:90, i:60, p:30}; // giây nghỉ: bài chính | bài phụ | khởi động nhẹ
@@ -992,8 +1010,8 @@ function enqueueSession(s){
 let syncing = false, syncErr = '', flushT = null;
 const flushSoon = () => { clearTimeout(flushT); flushT = setTimeout(flush, 1200); };
 async function flush(){
-  const url = sheetUrl();
-  if (!url || syncing || !S.queue.length) return syncStatus();
+  const url = SHEET_URL;
+  if (syncing || !S.queue.length) return syncStatus();
   if (!navigator.onLine) { syncErr = 'Không có mạng'; return syncStatus(); }
   syncing = true; syncStatus();
   const batch = S.queue.slice(0, 40);
