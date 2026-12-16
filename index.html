@@ -32,6 +32,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-s
 body{overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- header ---------- */
@@ -152,6 +153,43 @@ ul.info li{margin:4px 0}
 .cal-row.fin .s{color:var(--ok);font-weight:600}
 .cal-row.off .t{color:var(--muted)}
 
+/* ---------- start + focus mode ---------- */
+.startbtn{margin:12px 0 4px;font-size:19px;min-height:58px}
+.listhead{font-size:13px;font-weight:700;color:var(--acc);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+.ex-t .sub{font-size:13px;color:var(--muted)}
+html.focusing,html.focusing body{overflow:hidden}
+.focus{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:calc(var(--sat) + 8px) calc(12px + var(--sar)) calc(var(--sab) + 28px) calc(12px + var(--sal))}
+.ftop,.fbody{max-width:620px;margin:0 auto}
+.ftop{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
+.fprog{flex:1;min-width:0;font-weight:600}
+.fprog .pbar{margin:5px 0 0}
+.focus .demo{aspect-ratio:16/10}
+.fname h2{margin:12px 0 0;font-size:23px;line-height:1.25}
+.fform h3{margin:0 0 4px}
+.frow{display:flex;gap:8px;margin:10px 0 12px}
+.frow .f input{height:62px;font-size:28px}
+.frow .f small{font-size:13px}
+.rirs{display:flex;gap:6px;margin:6px 0 14px}
+.rirs button{flex:1;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:19px;font-weight:700;color:var(--ink)}
+.rirs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.linkbtn{display:block;margin:8px auto 0;border:none;background:none;color:var(--muted);font-size:14px;text-decoration:underline;min-height:44px}
+.ftimer{background:var(--ink);color:var(--bg);border-radius:24px;padding:22px 16px 16px;text-align:center;margin:6px 0 12px}
+.ftimer.over{background:var(--warn);color:#fff}
+.flbl{font-size:15px;opacity:.85}
+.ftime{font-size:92px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:8px 0 12px}
+.ftimer .bar{height:8px;border-radius:8px;background:rgba(127,127,127,.35);overflow:hidden;margin:0 0 16px}
+.ftimer .bar i{display:block;height:100%;background:var(--acc);width:100%}
+.ftimer .btns{display:flex;gap:10px}
+.ftimer .btns button{flex:1;border:none;border-radius:14px;min-height:54px;font-size:18px;font-weight:700;background:rgba(127,127,127,.3);color:inherit}
+.fnx{display:flex;gap:12px;align-items:center;margin-top:6px}
+.fnx img{width:96px;height:64px;object-fit:cover;border-radius:10px;background:#111;flex:none}
+.fdone{text-align:center;margin:28px 0 8px}
+.fdone .big{font-size:60px;line-height:1.1}
+.fdone h2{margin:6px 0 2px}
+.wide{width:100%}
+.shake{animation:shake .35s}
+
 /* ---------- bottom nav ---------- */
 .bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
   background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
@@ -223,6 +261,8 @@ footer{font-size:13px;color:var(--muted);text-align:center;margin:20px 0}
 </nav>
 
 <label class="vh" id="hapticLbl" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
+
+<section class="focus" id="focus" hidden aria-label="Đang tập"></section>
 
 <dialog id="zoom"><div id="zoomBody"></div></dialog>
 
@@ -571,7 +611,7 @@ function cardHTML(ex, idx){
   const p1 = cur.day.kind === 'gym' && !cur.day.light && ph && ph.n === 1 && ex.sets > 2;
   return `<article class="card ex" data-ex="${ex.id}">
     <div class="ex-h" data-act="toggle"><span class="num">${idx+1}</span>
-      <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div></div>
+      <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div><div class="sub">${esc(setLabel({...ex, sets: rows.length}))} · nghỉ ${restFor(ex)}s</div></div>
       <span class="badge"></span><span class="chev">▾</span></div>
     <div class="ex-b">
       <div class="meta"><span class="pill">${esc(setLabel(ex))}</span><span class="pill soft">${ex.kind === 'load' ? 'Tạ thử: ' : ''}${esc(ex.start)}</span>${ex.kind !== 'task' ? `<span class="pill soft">Nghỉ ${restFor(ex)}s</span>` : ''}</div>
@@ -628,13 +668,15 @@ function renderDay(){
   if (day.kind === 'info') {
     h += `<section class="card"><ul class="info">${day.info.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   } else {
+    h += `<button class="primary startbtn" id="startBtn">${esc(startLabel(session))}</button>`;
     if (day.warmup) {
       const w = session.warmup;
       const n = WARMUP.filter((_,i) => w[i]).length;
-      h += `<details class="card warm" ${n < WARMUP.length && !countDone(session) ? 'open' : ''}><summary>Khởi động <span class="muted small" id="warmCount">${n}/${WARMUP.length}</span></summary>
+      h += `<details class="card warm"><summary>Khởi động trước khi tập <span class="muted small" id="warmCount">${n}/${WARMUP.length}</span></summary>
         <div class="checks">${WARMUP.map(([nm,q],i) => `<label><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''}> ${esc(nm)}<span class="q">${esc(q)}</span></label>`).join('')}</div>
         <div class="small muted">Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
     }
+    h += `<div class="listhead">Danh sách bài · ${exs.length} bài</div>`;
     h += exs.map(cardHTML).join('');
     h += `<section class="card"><h3>Kết thúc buổi</h3>
       <p class="small muted" style="margin:4px 0 8px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
@@ -658,7 +700,7 @@ function updateCard(ex, initial){
   const complete = isComplete(ex.id);
   el.querySelector('.badge').textContent = complete ? '✓ Xong' : `${d}/${rows.length} set`;
   el.classList.toggle('complete', complete);
-  if (initial) el.classList.toggle('collapsed', complete && !expanded.has(ex.id));
+  if (initial) el.classList.toggle('collapsed', !expanded.has(ex.id)); // màn chính: mặc định chỉ hiện danh sách bài
 }
 function updateRow(ex, i){
   const el = cardEl(ex.id).querySelector(`.set[data-i="${i}"]`);
@@ -670,6 +712,7 @@ function updateProgress(){
   const d = all.filter(r => r.done).length;
   el.textContent = `${d}/${all.length} set`;
   $('#pbar').style.width = (all.length ? d / all.length * 100 : 0) + '%';
+  const b = $('#startBtn'); if (b) b.textContent = startLabel(cur.session);
 }
 function updateFinish(){
   const s = cur.session;
@@ -753,6 +796,7 @@ $('#dayView').addEventListener('click', e => {
   const chip = e.target.closest('#chips button');
   if (chip) { view.type = chip.dataset.type || null; expanded.clear(); renderDay(); return; }
   if (e.target.id === 'finishBtn') { finishSession(); return; }
+  if (e.target.id === 'startBtn') { openFocus(); return; }
   const zoom = e.target.closest('[data-zoom]');
   if (zoom) { openZoom(zoom.dataset.zoom); return; }
   const card = e.target.closest('.ex'); if (!card) return;
@@ -793,14 +837,7 @@ function toggleSet(ex, i){
       el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400);
       return;
     }
-    const now = Date.now();
-    row.done = true; row.doneAt = now; row.rest = consumeRest(now);
-    const first = !s.startedAt;
-    if (first) s.startedAt = now;
-    touch(); save(); haptic();
-    enqueueSet(s, ex, row, i);
-    if (first) enqueueSession(s);
-    keepAwake();
+    markDone(ex, i);
     if (ex.kind !== 'task') startRest(restFor(ex), nextLabel(ex));
   } else {
     row.done = false; row.rest = '';
@@ -814,10 +851,20 @@ function toggleSet(ex, i){
       const card = cardEl(ex.id); if (!card) return;
       expanded.delete(ex.id); card.classList.add('collapsed');
       const nx = cur.exs.find(x => !isComplete(x.id));
-      if (nx) cardEl(nx.id).scrollIntoView({behavior:'smooth', block:'start'});
+      if (nx) { expanded.add(nx.id); cardEl(nx.id).classList.remove('collapsed'); cardEl(nx.id).scrollIntoView({behavior:'smooth', block:'start'}); }
       else $('#finishBtn').scrollIntoView({behavior:'smooth', block:'center'});
     }, 450);
   }
+}
+function markDone(ex, i){
+  const s = cur.session, row = s.sets[ex.id][i], now = Date.now();
+  row.done = true; row.doneAt = now; row.rest = consumeRest(now);
+  const first = !s.startedAt;
+  if (first) s.startedAt = now;
+  touch(); save(); haptic();
+  enqueueSet(s, ex, row, i);
+  if (first) enqueueSession(s);
+  keepAwake();
 }
 function nextLabel(ex){
   const rows = cur.session.sets[ex.id];
@@ -827,9 +874,9 @@ function nextLabel(ex){
   const nx = cur.exs.slice(idx+1).find(x => !isComplete(x.id)) || cur.exs.find(x => !isComplete(x.id));
   return nx ? `Tiếp: ${nx.name}` : 'Đã xong tất cả set 🎉';
 }
-function finishSession(){
+function finishSession(note){
   const s = cur.session;
-  s.note = $('#note').value;
+  s.note = note ?? $('#note').value;
   if (!s.finishedAt) {
     if (!countDone(s) && !confirm('Chưa có set nào được đánh dấu xong. Vẫn hoàn thành buổi?')) return;
     s.finishedAt = Date.now();
@@ -845,6 +892,158 @@ $('#todayBtn').onclick = () => goDate(today());
 document.querySelectorAll('.bnav [data-tab]').forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) window.scrollTo({top:0, behavior:'smooth'}); else { showTab(b.dataset.tab); if (b.dataset.tab === 'day') window.scrollTo(0,0); } });
 $('#calView').addEventListener('click', e => { const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date, b.dataset.type); });
 
+/* ===================== CHẾ ĐỘ TẬP: TỪNG BÀI, TỪNG SET ===================== */
+// Bấm "Bắt đầu tập": hiện 1 set → nhập kg/reps/RIR → Gửi → đồng hồ nghỉ của bài đó → set tiếp theo.
+const F = {open:false, phase:'set', skip:new Set()}; // phase: set | rest | done
+function startLabel(s){
+  const all = cur.exs.flatMap(e => s.sets[e.id] || []), d = all.filter(r => r.done).length;
+  if (!d) return '▶ Bắt đầu tập';
+  if (d < all.length) return `▶ Tiếp tục tập · còn ${all.length - d} set`;
+  return s.finishedAt ? '✓ Đã hoàn thành · xem lại' : '▶ Kết thúc buổi';
+}
+function nextPos(){
+  for (const ex of cur.exs) {
+    if (F.skip.has(ex.id)) continue;
+    const i = cur.session.sets[ex.id].findIndex(r => !r.done);
+    if (i >= 0) return {ex, i};
+  }
+  return null;
+}
+const targetText = ex => `${ex.reps}${ex.kind === 'time' ? ' giây' : ' reps'}${ex.uni ? '/bên' : ''}`;
+const needsRir = ex => ex.kind === 'load' || ex.kind === 'bw';
+const syncRestBar = () => { $('#rest').hidden = !T.start || F.open; };
+function shake(el){ if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); }
+
+function openFocus(){
+  if (!cur || !cur.session) return;
+  unlockAudio(); keepAwake();
+  F.open = true; F.skip.clear();
+  F.phase = T.start ? 'rest' : nextPos() ? 'set' : 'done';
+  document.documentElement.classList.add('focusing');
+  $('#focus').hidden = false; syncRestBar();
+  try { sessionStorage.setItem('hh-focus', cur.key); } catch(e) {}
+  renderFocus();
+}
+function closeFocus(){
+  F.open = false; $('#focus').hidden = true;
+  document.documentElement.classList.remove('focusing');
+  try { sessionStorage.removeItem('hh-focus'); } catch(e) {}
+  syncRestBar(); renderDay();
+}
+function renderFocus(){
+  if (!F.open) return;
+  const pos = nextPos();
+  if (F.phase === 'set' && !pos) F.phase = 'done';
+  const all = cur.exs.flatMap(e => cur.session.sets[e.id]), d = all.filter(r => r.done).length;
+  const where = pos && F.phase !== 'done'
+    ? `${F.phase === 'rest' ? 'Tiếp: ' : ''}Bài ${cur.exs.indexOf(pos.ex)+1}/${cur.exs.length} · Set ${pos.i+1}/${cur.session.sets[pos.ex.id].length}`
+    : 'Kết thúc buổi';
+  const top = `<div class="ftop"><button class="iconbtn" data-f-act="close" aria-label="Về danh sách bài">✕</button>
+    <div class="fprog"><div class="small">${esc(where)}</div><div class="pbar"><i style="width:${all.length ? d/all.length*100 : 0}%"></i></div></div>
+    <span class="small muted">${d}/${all.length} set</span></div>`;
+  const body = F.phase === 'rest' ? focusRestHTML(pos) : F.phase === 'done' ? focusDoneHTML() : focusSetHTML(pos);
+  $('#focus').innerHTML = top + `<div class="fbody">${body}</div>`;
+  $('#focus').scrollTop = 0;
+  if (F.phase === 'rest') tickRest();
+}
+function focusSetHTML({ex, i}){
+  const s = cur.session, rows = s.sets[ex.id], r = rows[i], unit = UNIT[ex.kind];
+  const last = lastFor(ex.id, s.key), ph = phaseOf(view.date);
+  const li = last ? Math.min(i, last.rows.length-1) : -1, lr = last ? last.rows[li] : null;
+  let h = demoHTML(ex) + `<div class="fname"><h2>${esc(ex.name)}</h2><div class="jp">${esc(ex.jp)}</div></div>
+    <div class="meta"><span class="pill">Set ${i+1}/${rows.length} · ${esc(targetText(ex))}</span>${ex.kind === 'load' ? `<span class="pill soft">Tạ thử: ${esc(ex.start)}</span>` : ''}<span class="pill soft">Nghỉ ${restFor(ex)}s</span></div>`;
+  if (lr) h += `<div class="last">Lần trước (${dm(last.date)}), set ${li+1}: ${esc(rowSummary(ex, lr))}${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}</div>`;
+  if (i === 0) h += tipFor(ex, last, ph);
+  h += howHTML(ex, false);
+  h += `<section class="card fform" data-ex="${ex.id}" data-i="${i}"><h3>Xong set ${i+1}? Nhập kết quả</h3><div class="frow">`;
+  if (ex.kind === 'load') h += inputHTML('kg', r.kg, 'kg', 'decimal');
+  if (ex.uni) h += inputHTML('l', r.l, unit+' trái', 'numeric') + inputHTML('r', r.r, unit+' phải', 'numeric');
+  else h += inputHTML('v', r.v, unit, 'numeric');
+  h += '</div>';
+  if (needsRir(ex)) h += `<div class="small muted">RIR – còn sức làm thêm mấy rep nữa?${ph && ph.rir ? ` (mục tiêu ${esc(ph.rir)})` : ''}</div>
+    <div class="rirs">${['0','1','2','3','4','5'].map(n => `<button data-rir="${n}" class="${String(r.rir ?? '') === n ? 'on' : ''}">${n === '5' ? '5+' : n}</button>`).join('')}</div>`;
+  return h + `<button class="primary" data-f-act="send">Gửi ✓</button>
+    <button class="linkbtn" data-f-act="skip">Bỏ qua bài này</button></section>`;
+}
+function focusRestHTML(pos){
+  let h = `<div class="ftimer" id="fTimer"><div class="flbl" id="fLbl">Nghỉ giữa hiệp</div><div class="ftime" id="fTime">0:00</div>
+    <div class="bar"><i id="fBar"></i></div>
+    <div class="btns"><button data-f-act="minus">−15s</button><button data-f-act="plus">+15s</button></div></div>`;
+  if (pos) h += `<section class="card"><div class="small muted">Tiếp theo</div><div class="fnx">${pos.ex.img ? `<img src="img/${pos.ex.id}-0.jpg" alt="">` : ''}
+    <div><b>${esc(pos.ex.name)}</b><div class="small">Set ${pos.i+1}/${cur.session.sets[pos.ex.id].length} · ${esc(targetText(pos.ex))}</div></div></div></section>`;
+  return h + `<button class="primary" data-f-act="go">${pos ? 'Vào set tiếp ▶' : 'Kết thúc buổi'}</button>`;
+}
+function focusDoneHTML(){
+  const s = cur.session, left = cur.exs.filter(e => !isComplete(e.id));
+  const mins = s.startedAt ? Math.max(1, Math.round(((s.finishedAt || Date.now()) - s.startedAt)/60000)) : 0;
+  let h = `<div class="fdone"><div class="big">🎉</div><h2>${left.length ? 'Đã đi hết danh sách bài' : 'Xong tất cả các set!'}</h2>
+    <div class="muted">${countDone(s)} set${mins ? ' · ' + mins + ' phút' : ''}</div></div>`;
+  if (left.length) h += `<div class="note">Còn ${left.length} bài chưa xong: ${esc(left.map(e => e.name).join(', '))}.</div>
+    <button class="secondary wide" data-f-act="resume">Tập tiếp các bài còn lại</button>`;
+  return h + `<section class="card"><h3>Ghi chú cho PT</h3>
+    <p class="small muted" style="margin:4px 0 8px">Năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
+    <textarea id="fNote">${esc(s.note || '')}</textarea>
+    <button class="primary" data-f-act="finish">${s.finishedAt ? 'Cập nhật ghi chú' : 'Hoàn thành buổi'}</button></section>`;
+}
+function drawFocusTimer(rem){
+  const el = document.getElementById('fTime'); if (!el) return;
+  const over = rem <= 0;
+  $('#fTimer').classList.toggle('over', over);
+  el.textContent = over ? '+' + mmss(-rem) : mmss(Math.ceil(rem));
+  $('#fLbl').textContent = over ? 'Hết giờ nghỉ – vào set!' : 'Nghỉ giữa hiệp';
+  $('#fBar').style.width = over ? '0%' : Math.max(0, Math.min(100, rem / T.total * 100)) + '%';
+}
+function focusRow(){
+  const f = $('#focus .fform'); if (!f) return {};
+  const ex = cur.exs.find(x => x.id === f.dataset.ex), i = Number(f.dataset.i);
+  return {f, ex, i, row: cur.session.sets[ex.id][i]};
+}
+function focusSend(){
+  const {f, ex, i, row} = focusRow(); if (!f) return;
+  unlockAudio();
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const miss = (ex.uni ? ['l','r'] : ['v']).find(k => String(row[k] ?? '').trim() === '');
+  if (miss) { f.querySelector(`[data-f="${miss}"]`).focus(); shake(f); return; }
+  if (needsRir(ex) && String(row.rir ?? '') === '') { shake(f.querySelector('.rirs')); return; }
+  markDone(ex, i);
+  const nx = nextPos();
+  if (nx) { startRest(restFor(ex), `Tiếp: ${nx.ex.name} – set ${nx.i+1}`); F.phase = 'rest'; }
+  else F.phase = 'done';
+  renderFocus();
+}
+function focusGo(){ haptic(); closeRest(); F.phase = 'set'; renderFocus(); }
+
+$('#focus').addEventListener('click', e => {
+  const z = e.target.closest('[data-zoom]'); if (z) { openZoom(z.dataset.zoom); return; }
+  const rb = e.target.closest('[data-rir]');
+  if (rb) {
+    const {f, row} = focusRow();
+    row.rir = String(row.rir ?? '') === rb.dataset.rir ? '' : rb.dataset.rir;
+    f.querySelectorAll('[data-rir]').forEach(b => b.classList.toggle('on', b.dataset.rir === row.rir));
+    touch(); saveSoon(); haptic(); return;
+  }
+  const act = (e.target.closest('[data-f-act]') || {}).dataset?.fAct;
+  if (act === 'close') closeFocus();
+  else if (act === 'send') focusSend();
+  else if (act === 'skip') { F.skip.add(focusRow().ex.id); F.phase = 'set'; renderFocus(); }
+  else if (act === 'minus') adjustRest(-15);
+  else if (act === 'plus') adjustRest(15);
+  else if (act === 'go') focusGo();
+  else if (act === 'resume') { F.skip.clear(); F.phase = 'set'; renderFocus(); }
+  else if (act === 'finish') { finishSession($('#fNote').value); closeFocus(); }
+});
+$('#focus').addEventListener('input', e => {
+  if (e.target.id === 'fNote') {
+    cur.session.note = e.target.value; touch(); saveSoon();
+    if (cur.session.finishedAt) enqueueSession(cur.session);
+    return;
+  }
+  const k = e.target.dataset.f; if (!k) return;
+  const {row} = focusRow(); if (!row) return;
+  row[k] = e.target.value.replace(',', '.').trim(); touch(); saveSoon();
+});
+$('#focus').addEventListener('focusin', e => { if (e.target.matches('.f input')) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
+
 /* ============================ ĐỒNG HỒ NGHỈ ============================ */
 const REST_SEC = {c:90, i:60, p:30}; // giây nghỉ: bài chính | bài phụ | khởi động nhẹ
 const restFor = ex => REST_SEC[ex.rest] || 60;
@@ -856,13 +1055,14 @@ function startRest(sec, label){
   if (T.start) closeRest(true);
   T.start = Date.now(); T.end = T.start + sec*1000; T.total = sec; T.alerted = false; T.label = label;
   persistRest();
-  $('#rest').hidden = false;
+  syncRestBar();
   clearInterval(T.iv); T.iv = setInterval(tickRest, 250); tickRest();
 }
 function tickRest(){
   if (!T.start) return;
   const now = Date.now(), rem = (T.end - now)/1000;
   const box = $('#rest');
+  drawFocusTimer(rem);
   if (rem > 0) {
     box.classList.remove('over');
     $('#restLbl').textContent = 'Nghỉ · ' + T.label;
@@ -874,7 +1074,7 @@ function tickRest(){
     $('#restLbl').textContent = 'Hết giờ nghỉ – vào set! · ' + T.label;
     $('#restTime').textContent = '+' + mmss(-rem);
     $('#restBar').style.width = '0%';
-    if (-rem > OVER_LIMIT) closeRest();
+    if (-rem > OVER_LIMIT) { if (F.open && F.phase === 'rest') focusGo(); else closeRest(); }
   }
 }
 function closeRest(silent){
@@ -903,7 +1103,7 @@ function restoreRest(){
   try {
     const r = JSON.parse(sessionStorage.getItem('hh-rest'));
     if (r && Date.now() - r.end < OVER_LIMIT*1000) {
-      Object.assign(T, r); $('#rest').hidden = false;
+      Object.assign(T, r); syncRestBar();
       T.iv = setInterval(tickRest, 250); tickRest();
     }
   } catch(e) {}
@@ -1010,6 +1210,7 @@ function syncStatus(){
 showTab('day');
 syncStatus();
 restoreRest();
+try { if (cur && cur.session && sessionStorage.getItem('hh-focus') === cur.key) openFocus(); } catch(e) {}
 flush();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
