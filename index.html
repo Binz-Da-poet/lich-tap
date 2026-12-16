@@ -271,6 +271,43 @@ html.focusing,html.focusing body{overflow:hidden}
 .statgrid small{font-size:12px;color:var(--muted);font-weight:600}
 .wide{width:100%}
 
+/* ---------- onboarding ---------- */
+html.onbing,html.onbing body{overflow:hidden}
+.helpbtn{font-size:17px;font-weight:800;color:var(--acc)}
+.onb{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(var(--sat) + 6px) 0 calc(var(--sab) + 18px);animation:rise .3s ease-out}
+.onb-top{display:flex;justify-content:flex-end;width:100%;max-width:640px;margin:0 auto;padding:0 calc(14px + var(--sar)) 0 14px}
+.onb-skip{border:none;background:none;color:var(--muted);font-weight:700;font-size:15px;min-height:44px;padding:0 8px}
+.onb-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.onb-track::-webkit-scrollbar{display:none}
+.onb-slide{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;overflow-y:auto;padding:8px calc(26px + var(--sar)) 12px calc(26px + var(--sal));display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.onb-slide > *{max-width:440px;width:100%}
+.onb-icon{width:92px;height:92px;border-radius:30px;background:var(--grad);display:grid;place-items:center;font-size:44px;margin:0 auto 18px;box-shadow:0 16px 34px -12px rgba(176,40,140,.6)}
+.onb-step{font-size:12px;font-weight:800;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.onb-slide h2{font-size:27px;margin:0 0 10px;line-height:1.15}
+.onb-slide p{font-size:16px;color:var(--muted);margin:0 0 8px;line-height:1.5}
+.onb-slide p b{color:var(--ink)}
+.onb-list{text-align:left;margin:4px auto 0;padding:0;list-style:none}
+.onb-list li{display:flex;gap:12px;align-items:flex-start;background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:12px 14px;margin:8px 0;font-size:15px;line-height:1.4}
+.onb-list li span{flex:none;font-size:20px;line-height:1.2}
+.mock{pointer-events:none;margin:20px auto 0;text-align:left}
+.mock .hero{margin:0;padding:16px}
+.mock .hero h1{font-size:28px}
+.mock .hero-btn{display:grid;place-items:center;min-height:50px;font-size:16px;margin-top:12px}
+.mock .card{margin:0;padding:6px 16px 14px}
+.mock .stp:last-of-type{border-bottom:none}
+.mock .why{margin-top:10px}
+.mock-dial{position:relative;width:170px;height:170px;margin:0 auto}
+.mock-dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mock-dial circle{fill:none;stroke-width:12;stroke-linecap:round}
+.mock-dial .trk{stroke:var(--line)}
+.mock-dial .val{stroke:url(#gradRingOnb)}
+.mock-dial div{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.onb-foot{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:480px;margin:0 auto;padding:6px calc(20px + var(--sar)) 0 calc(20px + var(--sal))}
+.dots{display:flex;gap:6px}
+.dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:all .25s}
+.dots i.on{width:26px;background:var(--acc)}
+.onb-foot .primary{margin:0}
+
 /* ---------- bottom nav (floating) ---------- */
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));z-index:30;display:flex;gap:4px;width:min(calc(100% - 32px),360px);
   background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);
@@ -312,6 +349,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-he
     <button class="iconbtn" id="prevDay" aria-label="Ngày trước">‹</button>
     <button class="htitle" id="todayBtn" aria-label="Về hôm nay"><span class="eyebrow" id="countdown"></span><span class="d" id="dateTitle"></span></button>
     <button class="iconbtn" id="nextDay" aria-label="Ngày sau">›</button>
+    <button class="iconbtn helpbtn" id="helpBtn" aria-label="Hướng dẫn sử dụng">?</button>
   </div>
 </header>
 
@@ -342,6 +380,7 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-he
 <label class="vh" id="hapticLbl" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
 <section class="focus" id="focus" hidden aria-label="Đang tập"></section>
+<div class="onb" id="onb" hidden role="dialog" aria-modal="true" aria-label="Hướng dẫn sử dụng"></div>
 
 <dialog id="zoom"><div id="zoomBody"></div></dialog>
 
@@ -1154,6 +1193,75 @@ $('#focus').addEventListener('input', e => {
 });
 $('#focus').addEventListener('focusin', e => { if (e.target.matches('.stp input')) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
 
+/* ======================= HƯỚNG DẪN LẦN ĐẦU ======================= */
+const ONB_KEY = 'hh-onboarded-v1';
+const mockStp = (label, val) => `<div class="stp"><small>${label}</small><div class="stp-in"><button tabindex="-1">−</button><input value="${val}" readonly tabindex="-1"><button tabindex="-1">+</button></div></div>`;
+function onbSlides(){
+  const installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  return [
+    {icon:'👋', title:'Chào mừng bạn!', text:`<p>Đây là <b>sổ tay tập gym</b> của bạn: mỗi ngày app cho biết hôm nay tập gì, tập thế nào và tự ghi lại kết quả gửi cho PT.</p>
+      <p>Không cần đăng nhập. Vuốt sang để xem cách dùng trong 1 phút.</p>`},
+    {icon:'📅', title:'Buổi tập tự gợi ý', text:`<p>Các buổi xoay vòng <b>Day A → Day B → Day C</b>. App dựa vào buổi bạn tập lần trước để gợi ý buổi hôm nay.</p>
+      <p>Muốn tập buổi khác thì chọn ở mục <b>Đổi buổi</b>.</p>`,
+      mock:`<div class="chips"><button class="on" tabindex="-1">Gợi ý · Day B</button><button tabindex="-1">Day A</button><button tabindex="-1">Day C</button></div>
+        <div class="why muted small">Buổi trước: <b>Day A</b> → hôm nay: <b>Day B</b></div>`},
+    {icon:'🔥', title:'Khởi động rồi bắt đầu', text:`<p>Mở mục <b>Khởi động</b> và tick từng động tác. Sau đó bấm <b>Bắt đầu tập</b> trong thẻ hồng.</p>
+      <p>Bấm vào từng bài trong danh sách để xem <b>ảnh động, nhóm cơ</b> và cách tập.</p>`,
+      mock:`<div class="hero"><div class="eyebrow">Gợi ý · hôm nay</div><h1>Day A</h1><div class="hero-sub">Mông, lưng và ngực</div><div class="hero-btn">▶ Bắt đầu tập</div></div>`},
+    {icon:'✍️', title:'Ghi kết quả từng set', text:`<p>App hiện lần lượt từng bài, từng set. Tập xong 1 set: chỉnh <b>kg</b> và <b>reps</b> bằng nút <b>− / +</b>, chọn <b>RIR</b>, rồi bấm <b>Gửi kết quả</b>.</p>
+      <p><b>RIR</b> = bạn còn làm thêm được mấy rep nữa trước khi kiệt sức (0 = hết sức).</p>`,
+      mock:`<div class="card">${mockStp('Mức tạ (kg)', 20)}${mockStp('Số reps', 12)}
+        <div class="rirhead"><span>RIR</span><small>mục tiêu 2–3</small></div>
+        <div class="rirs">${['0','1','2','3','4','5+'].map(n => `<button tabindex="-1" class="${n === '2' ? 'on' : ''}">${n}</button>`).join('')}</div></div>`},
+    {icon:'⏱️', title:'Đồng hồ nghỉ tự chạy', text:`<p>Gửi xong, đồng hồ <b>tự đếm ngược</b> thời gian nghỉ của bài đó (90 giây bài chính, 60 giây bài phụ) và <b>kêu bíp</b> khi hết giờ.</p>
+      <p>Bấm <b>Vào set tiếp</b> để tập tiếp. Máy đang bận thì bấm <b>Bỏ qua bài này</b>, cuối buổi app sẽ nhắc lại.</p>`,
+      mock:`<div class="mock-dial"><svg viewBox="0 0 220 220"><defs><linearGradient id="gradRingOnb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a8f"/><stop offset=".5" stop-color="#d0369b"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs>
+        <circle class="trk" cx="110" cy="110" r="100"/><circle class="val" cx="110" cy="110" r="100" pathLength="100" stroke-dasharray="100" stroke-dashoffset="40"/></svg><div>0:54</div></div>`},
+    {icon:'✅', title:'Vài mẹo nhỏ', text:`<ul class="onb-list">
+      <li><span>🏁</span><div>Hết buổi: viết <b>ghi chú cho PT</b> (mệt, đau chỗ nào…) rồi bấm <b>Hoàn thành buổi</b>.</div></li>
+      <li><span>☁️</span><div>Kết quả <b>tự gửi cho PT</b>. Mất mạng vẫn lưu trên máy, có mạng app tự gửi lại.</div></li>
+      <li><span>🔔</span><div>iPhone: <b>tắt chế độ im lặng</b> để nghe tiếng bíp hết giờ nghỉ.</div></li>
+      ${installed ? '' : '<li><span>📲</span><div>Cài như app: trong Safari bấm <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>.</div></li>'}
+      <li><span>❓</span><div>Xem lại hướng dẫn này bất cứ lúc nào bằng nút <b>?</b> ở góc trên.</div></li></ul>`},
+  ];
+}
+function openOnb(){
+  const sl = onbSlides();
+  $('#onb').innerHTML = `<div class="onb-top"><button class="onb-skip" data-o="skip">Bỏ qua</button></div>
+    <div class="onb-track" id="onbTrack">${sl.map((s, i) => `<section class="onb-slide" aria-label="Bước ${i+1}/${sl.length}">
+      <div class="onb-icon">${s.icon}</div><div class="onb-step">Bước ${i+1}/${sl.length}</div><h2>${s.title}</h2>${s.text}
+      ${s.mock ? `<div class="mock" aria-hidden="true">${s.mock}</div>` : ''}</section>`).join('')}</div>
+    <div class="onb-foot"><div class="dots">${sl.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>
+      <button class="primary" data-o="next">Tiếp tục</button></div>`;
+  $('#onb').hidden = false;
+  document.documentElement.classList.add('onbing');
+  const tr = $('#onbTrack');
+  tr.scrollLeft = 0;
+  tr.addEventListener('scroll', onbSync, {passive:true});
+  onbSync();
+}
+function onbIdx(){ const tr = $('#onbTrack'); return tr && tr.clientWidth ? Math.round(tr.scrollLeft / tr.clientWidth) : 0; }
+function onbSync(){
+  const i = onbIdx(), n = $('#onbTrack').children.length, last = i >= n - 1;
+  $('#onb').querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $('#onb [data-o="next"]').textContent = last ? 'Bắt đầu thôi 💪' : 'Tiếp tục';
+  $('#onb [data-o="skip"]').style.visibility = last ? 'hidden' : '';
+}
+function closeOnb(){
+  $('#onb').hidden = true;
+  document.documentElement.classList.remove('onbing');
+  try { localStorage.setItem(ONB_KEY, '1'); } catch(e) {}
+}
+$('#onb').addEventListener('click', e => {
+  const a = (e.target.closest('[data-o]') || {}).dataset?.o;
+  if (a === 'skip') closeOnb();
+  else if (a === 'next') {
+    const tr = $('#onbTrack'), i = onbIdx(), n = tr.children.length;
+    if (i >= n - 1) closeOnb(); else tr.scrollTo({left: (i + 1) * tr.clientWidth, behavior: 'smooth'});
+  }
+});
+$('#helpBtn').onclick = openOnb;
+
 /* ============================ ĐỒNG HỒ NGHỈ ============================ */
 const REST_SEC = {c:90, i:60, p:30}; // giây nghỉ: bài chính | bài phụ | khởi động nhẹ
 const restFor = ex => REST_SEC[ex.rest] || 60;
@@ -1321,6 +1429,7 @@ showTab('day');
 syncStatus();
 restoreRest();
 try { if (cur && cur.session && sessionStorage.getItem('hh-focus') === cur.key) openFocus(); } catch(e) {}
+try { if (!localStorage.getItem(ONB_KEY)) openOnb(); } catch(e) {} // lần đầu mở app: hiện hướng dẫn
 flush();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
