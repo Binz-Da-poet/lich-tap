@@ -144,12 +144,6 @@ details.warm > .small{padding-bottom:14px}
 .demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .demo img.b{animation:swap 2.6s infinite}
 @keyframes swap{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
-.demo.svg{background:var(--fill);color:var(--ink)}
-.demo.svg svg{position:absolute;inset:0;width:100%;height:100%}
-.stick g{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
-.stick .hl{stroke:var(--acc)}
-.stick .head{fill:currentColor;stroke:none}
-.stick .floor{stroke:var(--line);stroke-width:3}
 .tag{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
 .imgnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
 .mus{display:flex;gap:12px;align-items:center;margin:12px 0 4px;background:var(--fill);border-radius:16px;padding:10px}
@@ -210,6 +204,8 @@ ul.info li{margin:4px 0}
 .cal-row.today .d small{color:#fff;opacity:.85}
 .cal-row.today .s{background:rgba(255,255,255,.22);color:#fff}
 .cal-row.fin .s{color:var(--ok);background:var(--ok-soft)}
+.backup-actions{display:flex;gap:8px;margin-top:10px}
+.backup-actions button{flex:1;font-size:14px}
 
 /* ---------- focus mode ---------- */
 html.focusing,html.focusing body{overflow:hidden}
@@ -526,11 +522,6 @@ const WARMUP = [
   ['glutebridge','Glute Bridge','12 reps'],['bwsquat','Bodyweight Squat','10 reps'],['deadbug','Dead Bug','8 reps/bên'],
 ];
 
-/* ===================== HÌNH ĐỘNG TỰ VẼ (bài không có ảnh) ===================== */
-const A = (vals, dur, kt) => `<animate attributeName="d" values="${vals}" dur="${dur}s" repeatCount="indefinite"${kt ? ` keyTimes="${kt}"` : ''}/>`;
-const ANIMS = {
-};
-
 /* ============================ BẢN ĐỒ NHÓM CƠ ============================ */
 // [key, tag, attrs, mirror] – toạ độ tính từ trục giữa của hình
 const BODY_BASE = [
@@ -603,6 +594,12 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const mmss = s => { s = Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+pad(s%60); };
 const today = () => ymd(new Date());
 const phaseOf = d => PHASES.find(p => d >= p.from && d <= p.to) || null;
+const isValidNum = (v, allowZero) => {
+  const s = String(v ?? '').trim();
+  if (!/^(?:\d+\.?\d*|\.\d+)$/.test(s)) return false;
+  const n = Number(s);
+  return Number.isFinite(n) && (allowZero ? n >= 0 : n > 0);
+};
 
 function haptic(){
   if (navigator.vibrate) { navigator.vibrate(25); return; }
@@ -646,7 +643,7 @@ function lastFor(exId, exceptKey){
     const rows = doneRows(s, exId);
     if (!rows.length) continue;
     const t = Math.max(...rows.map(r => r.doneAt || 0));
-    if (!best || t > best.t) best = {t, date:s.date, rows};
+    if (!best || s.date > best.date || (s.date === best.date && t > best.t)) best = {t, date:s.date, rows};
   }
   return best;
 }
@@ -718,12 +715,12 @@ function rowHTML(ex, r, i){
   if (ex.uni) h += inputHTML('l', r.l, unit+' trái', 'numeric') + inputHTML('r', r.r, unit+' phải', 'numeric');
   else h += inputHTML('v', r.v, unit, 'numeric');
   if (ex.kind === 'load' || ex.kind === 'bw') {
-    h += `<select data-f="rir" aria-label="RIR"><option value="">RIR</option>${[0,1,2,3,4,5].map(n => `<option value="${n}"${String(r.rir) === String(n) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+    h += `<select data-f="rir" aria-label="RIR"><option value="">RIR</option>${[0,1,2,3,4,5].map(n => `<option value="${n}"${String(r.rir) === String(n) ? ' selected' : ''}>${n === 5 ? '5+' : n}</option>`).join('')}</select>`;
   }
   return h + `<button class="tick" aria-label="Xong set ${i+1}">✓</button></div>`;
 }
 function tipFor(ex, last, ph){
-  if (!last || ex.kind !== 'load' || cur.day.light || !ph || ph.n > 4) return '';
+  if (!last || ex.kind !== 'load' || cur.day.light || !ph) return '';
   const hit = last.rows.length >= ex.sets && last.rows.every(r => {
     const reps = ex.uni ? Math.min(Number(r.l)||0, Number(r.r)||0) : Number(r.v)||0;
     return reps >= ex.target && (r.rir === '' || Number(r.rir) >= 2);
@@ -732,7 +729,6 @@ function tipFor(ex, last, ph){
 }
 function demoHTML(ex){
   if (ex.img) return `<div class="demo" data-zoom="${ex.id}"><img src="img/${ex.id}-0.jpg" alt="${esc(ex.name)} – tư thế bắt đầu" loading="lazy" decoding="async"><img class="b" src="img/${ex.id}-1.jpg" alt="" loading="lazy" decoding="async"><span class="tag">⤢ Phóng to</span></div>`;
-  if (ex.anim) return `<div class="demo svg" data-zoom="${ex.id}">${ANIMS[ex.anim]}<span class="tag">⤢ Phóng to</span></div>`;
   return '';
 }
 function musclesHTML(ex){
@@ -796,7 +792,7 @@ function renderDay(){
   const ph = phaseOf(view.date);
   const exs = exItems(day);
   const key = view.date+'_'+type;
-  const session = day.kind === 'info' ? null : ensureSession(key, type, day, view.date, exs);
+  const session = ensureSession(key, type, day, view.date, exs);
   cur = {key, type, day, session, exs};
   const [title, sub] = splitTitle(day.title);
   const isSug = !on.length && type === sug.type;
@@ -820,29 +816,23 @@ function renderDay(){
   const sel = view.type && DAYS[view.type] ? view.type : '';
   h += `<div class="seglabel">Đổi buổi</div><div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${sel === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
-  if (day.kind === 'info') {
-    h += `<section class="card"><ul class="info">${day.info.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
-  } else {
-    if (day.warmup) {
-      const w = session.warmup;
-      const n = WARMUP.filter((_,i) => w[i]).length;
-      h += `<details class="card warm"><summary><span class="wicon">🔥</span><span class="wt">Khởi động<small>${WARMUP.length} động tác · khoảng 8 phút</small></span><span class="count" id="warmCount">${n}/${WARMUP.length}</span></summary>
-        <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}"><img src="img/${id}-0.jpg" alt="" loading="lazy" decoding="async"><img class="b" src="img/${id}-1.jpg" alt="" loading="lazy" decoding="async"></button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
-        <div class="small muted">Bấm vào ảnh để xem cách làm. Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
-    }
-    h += `<div class="sechead"><h3>Bài tập</h3><span>${exs.length} bài · bấm để xem chi tiết</span></div>`;
-    h += exs.map(cardHTML).join('');
-    h += `<section class="card"><h3>Kết thúc buổi</h3>
-      <p class="small muted" style="margin:4px 0 10px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
-      <textarea id="note" placeholder="Ví dụ: hôm nay hơi mệt, tay trái kéo yếu hơn tay phải…"></textarea>
-      <button class="primary" id="finishBtn"></button><p class="okmsg" id="finishMsg"></p></section>`;
+  if (day.warmup) {
+    const w = session.warmup;
+    const n = WARMUP.filter((_,i) => w[i]).length;
+    h += `<details class="card warm"><summary><span class="wicon">🔥</span><span class="wt">Khởi động<small>${WARMUP.length} động tác · khoảng 8 phút</small></span><span class="count" id="warmCount">${n}/${WARMUP.length}</span></summary>
+      <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}"><img src="img/${id}-0.jpg" alt="" loading="lazy" decoding="async"><img class="b" src="img/${id}-1.jpg" alt="" loading="lazy" decoding="async"></button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
+      <div class="small muted">Bấm vào ảnh để xem cách làm. Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
   }
+  h += `<div class="sechead"><h3>Bài tập</h3><span>${exs.length} bài · bấm để xem chi tiết</span></div>`;
+  h += exs.map(cardHTML).join('');
+  h += `<section class="card"><h3>Kết thúc buổi</h3>
+    <p class="small muted" style="margin:4px 0 10px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
+    <textarea id="note" placeholder="Ví dụ: hôm nay hơi mệt, tay trái kéo yếu hơn tay phải…"></textarea>
+    <button class="primary" id="finishBtn"></button><p class="okmsg" id="finishMsg"></p></section>`;
   $('#dayView').innerHTML = h;
-  if (session) {
-    $('#note').value = session.note || '';
-    exs.forEach(ex => updateCard(ex, true));
-    updateProgress(); updateFinish();
-  }
+  $('#note').value = session.note || '';
+  exs.forEach(ex => updateCard(ex, true));
+  updateProgress(); updateFinish(); syncRestBar();
 }
 
 function cardEl(exId){ return document.querySelector(`.ex[data-ex="${exId}"]`); }
@@ -892,6 +882,10 @@ function renderCal(){
       <span class="t">${esc(DAYS[s.type].title)}${dur ? `<small class="muted" style="display:block">${esc(dur.slice(3))}</small>` : ''}</span>
       <span class="s">${esc(status)}</span></button>`;
   }
+  h += `<section class="card"><h3>Sao lưu dữ liệu</h3>
+    <p class="small muted" style="margin:4px 0 0">Xuất file dự phòng hoặc khôi phục lại lịch sử khi đổi điện thoại / xoá dữ liệu trình duyệt.</p>
+    <div class="backup-actions"><button class="secondary" id="exportBtn">⬇ Xuất sao lưu</button><button class="secondary" id="importBtn">⬆ Khôi phục</button></div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden></section>`;
   $('#calView').innerHTML = h;
 }
 
@@ -984,15 +978,22 @@ function toggleSet(ex, i){
   unlockAudio();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // ẩn bàn phím
   if (!row.done) {
+    if (ex.kind === 'load' && String(row.kg ?? '').trim() !== '' && !isValidNum(row.kg, true)) {
+      el.querySelector('[data-f="kg"]').focus();
+      shake(el); return;
+    }
     const need = ex.uni ? ['l','r'] : ['v'];
-    const miss = need.find(f => String(row[f] ?? '').trim() === '');
+    const miss = need.find(f => !isValidNum(row[f], false));
     if (miss) {
       el.querySelector(`[data-f="${miss}"]`).focus();
-      el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400);
-      return;
+      shake(el); return;
+    }
+    if (needsRir(ex) && String(row.rir ?? '') === '') {
+      el.querySelector('[data-f="rir"]').focus();
+      shake(el); return;
     }
     markDone(ex, i);
-    if (ex.kind !== 'task') startRest(restFor(ex), nextLabel(ex));
+    if (ex.kind !== 'task') startRest(restFor(ex), nextLabel(ex), s.key);
   } else {
     row.done = false; row.rest = '';
     touch(); save();
@@ -1012,7 +1013,7 @@ function toggleSet(ex, i){
 }
 function markDone(ex, i){
   const s = cur.session, row = s.sets[ex.id][i], now = Date.now();
-  row.done = true; row.doneAt = now; row.rest = consumeRest(now);
+  row.done = true; row.doneAt = now; row.rest = consumeRest(now, s.key);
   const first = !s.startedAt;
   if (first) s.startedAt = now;
   touch(); save(); haptic();
@@ -1044,7 +1045,46 @@ $('#prevDay').onclick = () => goDate(addDays(view.date, -1));
 $('#nextDay').onclick = () => goDate(addDays(view.date, 1));
 $('#todayBtn').onclick = () => goDate(today());
 document.querySelectorAll('.bnav [data-tab]').forEach(b => b.onclick = () => { if (view.tab === b.dataset.tab) window.scrollTo({top:0, behavior:'smooth'}); else { showTab(b.dataset.tab); if (b.dataset.tab === 'day') window.scrollTo(0,0); } });
-$('#calView').addEventListener('click', e => { const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date, b.dataset.type); });
+$('#calView').addEventListener('click', e => {
+  if (e.target.id === 'exportBtn') { exportBackup(); return; }
+  if (e.target.id === 'importBtn') { $('#importFile').click(); return; }
+  const b = e.target.closest('.cal-row'); if (b) goDate(b.dataset.date, b.dataset.type);
+});
+$('#calView').addEventListener('change', e => {
+  if (e.target.id === 'importFile' && e.target.files[0]) { importBackup(e.target.files[0]); e.target.value = ''; }
+});
+function exportBackup(){
+  const out = {version:1, exportedAt:new Date().toISOString(), sessions:{}, queue:S.queue};
+  for (const [k,s] of Object.entries(S.sessions)) if (s.touched) out.sessions[k] = s;
+  const blob = new Blob([JSON.stringify(out, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `lichtap-backup-${today()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function importBackup(file){
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const data = JSON.parse(fr.result);
+      if (!data || typeof data.sessions !== 'object' || Array.isArray(data.sessions)) throw new Error('File không đúng định dạng sao lưu.');
+      const count = Object.keys(data.sessions).length;
+      if (!confirm(`Khôi phục ${count} buổi tập từ file này? Các buổi trùng ngày/loại sẽ được cập nhật theo bản sao lưu.`)) return;
+      Object.assign(S.sessions, data.sessions);
+      if (Array.isArray(data.queue)) {
+        for (const item of data.queue) {
+          if (item && item._k && !S.queue.some(q => q._k === item._k)) S.queue.push(item);
+        }
+      }
+      save(); renderCal(); syncStatus(); flush();
+      alert(`Đã khôi phục ${count} buổi tập.`);
+    } catch(err) {
+      alert('Không đọc được file sao lưu: ' + (err.message || err));
+    }
+  };
+  fr.readAsText(file);
+}
 
 /* ===================== CHẾ ĐỘ TẬP: TỪNG BÀI, TỪNG SET ===================== */
 // Bấm "Bắt đầu tập": hiện 1 set → nhập kg/reps/RIR → Gửi → đồng hồ nghỉ của bài đó → set tiếp theo.
@@ -1065,14 +1105,15 @@ function nextPos(){
 }
 const targetText = ex => `${ex.reps}${ex.kind === 'time' ? ' giây' : ' reps'}${ex.uni ? '/bên' : ''}`;
 const needsRir = ex => ex.kind === 'load' || ex.kind === 'bw';
-const syncRestBar = () => { $('#rest').hidden = !T.start || F.open; };
+const syncRestBar = () => { $('#rest').hidden = !T.start || F.open || (!!T.key && !!cur && T.key !== cur.key); };
 function shake(el){ if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 400); }
 
 function openFocus(){
   if (!cur || !cur.session) return;
   unlockAudio(); keepAwake();
   F.open = true; F.skip.clear();
-  F.phase = T.start ? 'rest' : nextPos() ? 'set' : 'done';
+  const sameRest = T.start && (!T.key || T.key === cur.key);
+  F.phase = sameRest ? 'rest' : nextPos() ? 'set' : 'done';
   document.documentElement.classList.add('focusing');
   $('#focus').hidden = false; syncRestBar();
   try { sessionStorage.setItem('hh-focus', cur.key); } catch(e) {}
@@ -1167,12 +1208,15 @@ function focusSend(){
   const {f, ex, i, row} = focusRow(); if (!f) return;
   unlockAudio();
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-  const miss = (ex.uni ? ['l','r'] : ['v']).find(k => String(row[k] ?? '').trim() === '');
+  if (ex.kind === 'load' && String(row.kg ?? '').trim() !== '' && !isValidNum(row.kg, true)) {
+    f.querySelector('[data-f="kg"]').focus(); shake(f); return;
+  }
+  const miss = (ex.uni ? ['l','r'] : ['v']).find(k => !isValidNum(row[k], false));
   if (miss) { f.querySelector(`[data-f="${miss}"]`).focus(); shake(f); return; }
   if (needsRir(ex) && String(row.rir ?? '') === '') { shake(f.querySelector('.rirs')); return; }
   markDone(ex, i);
   const nx = nextPos();
-  if (nx) { startRest(restFor(ex), `Tiếp: ${nx.ex.name} – set ${nx.i+1}`); F.phase = 'rest'; }
+  if (nx) { startRest(restFor(ex), `Tiếp: ${nx.ex.name} – set ${nx.i+1}`, cur.key); F.phase = 'rest'; }
   else F.phase = 'done';
   renderFocus();
 }
@@ -1285,17 +1329,18 @@ $('#onb').addEventListener('click', e => {
   }
 });
 $('#helpBtn').onclick = openOnb;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#onb').hidden) closeOnb(); });
 
 /* ============================ ĐỒNG HỒ NGHỈ ============================ */
 const REST_SEC = {c:90, i:60, p:30}; // giây nghỉ: bài chính | bài phụ | khởi động nhẹ
 const restFor = ex => REST_SEC[ex.rest] || 60;
-const T = {start:0, end:0, total:0, alerted:false, label:'', iv:null};
+const T = {start:0, end:0, total:0, alerted:false, label:'', key:'', iv:null};
 let lastRest = null;
 const OVER_LIMIT = 180; // tự đóng sau 3 phút quá giờ
 
-function startRest(sec, label){
+function startRest(sec, label, key){
   if (T.start) closeRest(true);
-  T.start = Date.now(); T.end = T.start + sec*1000; T.total = sec; T.alerted = false; T.label = label;
+  T.start = Date.now(); T.end = T.start + sec*1000; T.total = sec; T.alerted = false; T.label = label; T.key = key ?? (cur ? cur.key : '');
   persistRest();
   syncRestBar();
   clearInterval(T.iv); T.iv = setInterval(tickRest, 250); tickRest();
@@ -1322,14 +1367,14 @@ function tickRest(){
 function closeRest(silent){
   if (!T.start) return;
   const now = Date.now();
-  if (!silent) lastRest = {sec: Math.round((now - T.start)/1000), at: now};
-  T.start = 0; clearInterval(T.iv); T.iv = null;
+  if (!silent) lastRest = {sec: Math.round((now - T.start)/1000), at: now, key: T.key};
+  T.start = 0; T.key = ''; clearInterval(T.iv); T.iv = null;
   $('#rest').hidden = true;
   persistRest();
 }
-function consumeRest(now){
-  if (T.start) { const sec = Math.round((now - T.start)/1000); closeRest(true); return sec; }
-  if (lastRest && now - lastRest.at < 15*60*1000) { const sec = lastRest.sec; lastRest = null; return sec; }
+function consumeRest(now, key){
+  if (T.start && (!T.key || !key || T.key === key)) { const sec = Math.round((now - T.start)/1000); closeRest(true); return sec; }
+  if (lastRest && now - lastRest.at < 15*60*1000 && (!lastRest.key || !key || lastRest.key === key)) { const sec = lastRest.sec; lastRest = null; return sec; }
   return '';
 }
 function adjustRest(d){
@@ -1339,7 +1384,7 @@ function adjustRest(d){
   persistRest(); tickRest(); haptic();
 }
 function persistRest(){
-  try { sessionStorage.setItem('hh-rest', JSON.stringify(T.start ? {start:T.start, end:T.end, total:T.total, label:T.label, alerted:T.alerted} : null)); } catch(e) {}
+  try { sessionStorage.setItem('hh-rest', JSON.stringify(T.start ? {start:T.start, end:T.end, total:T.total, label:T.label, key:T.key, alerted:T.alerted} : null)); } catch(e) {}
 }
 function restoreRest(){
   try {
@@ -1423,7 +1468,7 @@ let syncing = false, syncErr = '', flushT = null;
 const flushSoon = () => { clearTimeout(flushT); flushT = setTimeout(flush, 1200); };
 async function flush(){
   const url = SHEET_URL;
-  if (syncing || !S.queue.length) return syncStatus();
+  if (!url || syncing || !S.queue.length) return syncStatus();
   if (!navigator.onLine) { syncErr = 'Không có mạng'; return syncStatus(); }
   syncing = true; syncStatus();
   const batch = S.queue.slice(0, 40);

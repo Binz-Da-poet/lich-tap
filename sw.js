@@ -1,6 +1,6 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Khi thay ảnh hoặc icon, tăng số phiên bản CACHE để điện thoại tải bản mới.
-const CACHE = 'lichtap-v3';
+const CACHE = 'lichtap-v4';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const IMAGES = [
   './img/treadmill-0.jpg',
@@ -82,8 +82,11 @@ self.addEventListener('fetch', e => {
   // Trang chính: ưu tiên mạng để luôn có bản mới, mất mạng thì dùng bản đã lưu
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
     e.respondWith(fetch(req).then(res => {
-      const copy = res.clone();
-      caches.open(CACHE).then(c => c.put('./index.html', copy));
+      const ct = res.headers.get('content-type') || '';
+      if (res.ok && ct.includes('text/html')) {
+        const copy = res.clone();
+        caches.open(CACHE).then(c => c.put('./index.html', copy));
+      }
       return res;
     }).catch(() => caches.match('./index.html')));
     return;
