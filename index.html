@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f3f1" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151214" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0c11" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -16,215 +16,294 @@
 <title>Lịch tập 33 ngày – Miss Pageant</title>
 <style>
 :root{
-  --bg:#f7f3f1;--card:#fff;--ink:#2a2226;--muted:#7a6d72;--line:#eadfe2;
-  --acc:#b0306a;--acc2:#eba3c3;--acc-soft:#f8e4ec;--ok:#2f7d52;--ok-soft:#e3f3ea;--warn:#b86200;--warn-soft:#fdf0dc;
-  --body:#efe6e9;--mus:#d6c4cb;--nav-h:58px;
+  --bg:#f5f3f7;--card:#fff;--ink:#1b1620;--muted:#7c7385;--line:#ebe6ef;--fill:#f1edf4;
+  --acc:#e23a7e;--acc2:#f5a3c5;--acc-soft:#fde8f1;--ok:#1f9d63;--ok-soft:#e2f6ec;--warn:#e07b00;--warn-soft:#fff3e0;
+  --grad:linear-gradient(135deg,#ff5a8f 0%,#d0369b 48%,#7b3fe4 100%);
+  --shadow:0 1px 2px rgba(30,10,50,.05),0 8px 24px rgba(30,10,50,.07);
+  --body:#ece6ef;--mus:#d8cbdc;--nav-h:64px;--r:20px;
   --sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#151214;--card:#1f1b1d;--ink:#f1e9ec;--muted:#a8999f;--line:#342d31;
-  --acc:#e0679c;--acc2:#7d3a59;--acc-soft:#3a2230;--ok:#5cc28a;--ok-soft:#1d3327;--warn:#f0a040;--warn-soft:#3a2b14;
-  --body:#3b3337;--mus:#56494f;
+  --bg:#0e0c11;--card:#1a1720;--ink:#f4f0f7;--muted:#9d93a8;--line:#2b2632;--fill:#252029;
+  --acc:#ff5c9a;--acc2:#8a3a62;--acc-soft:#3a1e2e;--ok:#3ccf8e;--ok-soft:#14321f;--warn:#ffa53d;--warn-soft:#3a2a12;
+  --shadow:0 0 0 1px var(--line);
+  --body:#38313d;--mus:#54495a;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;-webkit-font-smoothing:antialiased}
 body{overscroll-behavior-y:none}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button{cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:transform .12s,background-color .2s,opacity .2s}
+button:active{transform:scale(.97)}
 [hidden]{display:none!important}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-
-/* ---------- header ---------- */
-header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
-  padding:calc(8px + var(--sat)) calc(12px + var(--sar)) 8px calc(12px + var(--sal));border-bottom:1px solid var(--line)}
-.hrow{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto}
-.iconbtn{flex:none;width:44px;height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:22px;line-height:1;display:grid;place-items:center}
-.htitle{flex:1;min-width:0;border:none;background:none;padding:0;text-align:center}
-.htitle .eyebrow{display:block;font-size:12px;color:var(--acc);font-weight:600}
-.htitle .d{display:block;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-
-.wrap{max-width:640px;margin:0 auto;padding:4px calc(12px + var(--sar)) calc(var(--nav-h) + var(--sab) + 160px) calc(12px + var(--sal))}
-h2{font-size:20px;margin:16px 0 2px;line-height:1.25}
-h3{font-size:17px;margin:0;line-height:1.3}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
-.phase{background:var(--acc-soft);border-color:transparent}
-.phase b{color:var(--acc)}
 .muted{color:var(--muted)}
 .small{font-size:13px}
-.banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:10px 0 0;font-size:14px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.chips::-webkit-scrollbar{display:none}
-.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
-.chips button.on{border-color:var(--acc);color:var(--acc);font-weight:600;background:var(--acc-soft)}
-.note{background:var(--warn-soft);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:14px}
-.daytitle{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.progress{font-size:14px;color:var(--muted);white-space:nowrap}
-.pbar{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}
-.pbar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+h1,h2,h3{letter-spacing:-.02em}
+h2{font-size:22px;margin:16px 0 2px;line-height:1.2;font-weight:800}
+h3{font-size:17px;margin:0;line-height:1.3;font-weight:700}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
 
-details.warm summary,details.how summary{cursor:pointer;font-weight:600;list-style:none;padding:2px 0;min-height:32px;display:flex;align-items:center;gap:6px}
+/* ---------- header ---------- */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);
+  padding:calc(6px + var(--sat)) calc(14px + var(--sar)) 6px calc(14px + var(--sal))}
+.hrow{display:flex;align-items:center;gap:8px;max-width:640px;margin:0 auto}
+.iconbtn{flex:none;width:40px;height:40px;border:none;background:var(--card);box-shadow:var(--shadow);border-radius:50%;font-size:20px;line-height:1;display:grid;place-items:center}
+.htitle{flex:1;min-width:0;border:none;background:none;padding:0;text-align:center}
+.htitle .eyebrow{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:2px 9px;letter-spacing:.01em}
+.htitle .d{display:block;font-size:16px;font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.wrap{max-width:640px;margin:0 auto;padding:4px calc(14px + var(--sar)) calc(var(--nav-h) + var(--sab) + 170px) calc(14px + var(--sal))}
+main{animation:rise .3s ease-out}
+.card{background:var(--card);border:none;box-shadow:var(--shadow);border-radius:var(--r);padding:16px;margin:12px 0}
+.banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px}
+.note{background:var(--warn-soft);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:14px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:28px;padding:20px 18px 18px;margin:10px 0 12px;box-shadow:0 14px 34px -12px rgba(176,40,140,.55)}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.12);pointer-events:none}
+.hero-top{display:flex;gap:12px;align-items:flex-start}
+.hero-info{flex:1;min-width:0}
+.hero .eyebrow{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}
+.hero h1{font-size:34px;line-height:1.05;margin:6px 0 2px;font-weight:800}
+.hero-sub{font-size:16px;opacity:.92;font-weight:500}
+.stats{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.stats span{background:rgba(255,255,255,.18);border-radius:999px;padding:5px 11px;font-size:13px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.stats b{font-weight:800}
+.why{font-size:13px;opacity:.9;margin:12px 0 0}
+.why b{font-weight:700}
+.hero-btn{position:relative;z-index:1;width:100%;border:none;border-radius:18px;background:#fff;color:#c0287a;font-weight:800;font-size:18px;min-height:58px;margin-top:16px;box-shadow:0 6px 18px rgba(60,0,60,.18)}
+.ring{position:relative;flex:none;width:64px;height:64px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5;stroke-linecap:round}
+.ring .trk{stroke:rgba(255,255,255,.25)}
+.ring .val{stroke:#fff;transition:stroke-dashoffset .5s ease}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.strip{font-size:13px;color:var(--muted);padding:0 4px;margin:0 0 6px}
+.strip b{color:var(--ink)}
+
+/* ---------- day switcher ---------- */
+.seglabel{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 4px 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:none;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:8px 15px;font-size:14px;font-weight:600;min-height:38px;color:var(--muted)}
+.chips button.on{background:var(--ink);color:var(--bg);box-shadow:none}
+
+/* ---------- warm-up ---------- */
 details summary::-webkit-details-marker{display:none}
-details.warm summary::before,details.how summary::before{content:"▸";color:var(--acc)}
-details[open].warm summary::before,details[open].how summary::before{content:"▾"}
-.checks label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);min-height:44px}
+details.warm{padding:0}
+details.warm summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:64px}
+.wicon{flex:none;width:40px;height:40px;border-radius:14px;background:var(--warn-soft);display:grid;place-items:center;font-size:20px}
+.wt{flex:1;min-width:0;font-weight:700}
+.wt small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.count{font-size:13px;font-weight:700;background:var(--fill);border-radius:999px;padding:4px 10px;font-variant-numeric:tabular-nums}
+details.warm[open] summary{border-bottom:1px solid var(--line)}
+details.warm > .checks,details.warm > .small{padding:0 16px}
+details.warm > .small{padding-bottom:14px}
+.checks label{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);min-height:48px}
 .checks label:last-child{border-bottom:none}
-.checks input{width:24px;height:24px;accent-color:var(--acc);flex:none}
+.checks input{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;margin:0;display:grid;place-items:center;transition:all .15s}
+.checks input:checked{background:var(--ok);border-color:var(--ok)}
+.checks input:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 .checks .q{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
 
-/* ---------- exercise card ---------- */
-.ex{scroll-margin-top:calc(80px + var(--sat))}
-.ex.complete{border-color:var(--ok)}
-.ex-h{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc-soft);color:var(--acc);display:grid;place-items:center;font-weight:700;font-size:14px}
-.ex.complete .num{background:var(--ok);color:#fff}
+/* ---------- exercise list ---------- */
+.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 4px}
+.sechead h3{font-size:20px;font-weight:800}
+.sechead span{font-size:13px;color:var(--muted)}
+.ex{scroll-margin-top:calc(80px + var(--sat));padding:12px;transition:box-shadow .2s}
+.ex-h{display:flex;gap:12px;align-items:center;cursor:pointer}
+.thumb{position:relative;flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;background:var(--fill)}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .idx{position:absolute;left:4px;top:4px;min-width:20px;height:20px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+.ex.complete .thumb::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ok) 78%,transparent);color:#fff;font-size:26px;font-weight:800}
 .ex-t{flex:1;min-width:0}
-.jp{font-size:13px;color:var(--muted)}
-.badge{font-size:13px;color:var(--muted);white-space:nowrap;padding-top:4px}
-.ex.complete .badge{color:var(--ok);font-weight:600}
-.chev{flex:none;color:var(--muted);transition:transform .2s;padding-top:2px}
-.ex.collapsed .chev{transform:rotate(-90deg)}
+.ex-t h3{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jp{font-size:12px;color:var(--muted)}
+.ex-t .sub{font-size:13px;color:var(--ink);opacity:.75;margin-top:2px}
+.badge{font-size:12px;font-weight:700;color:var(--muted);background:var(--fill);border-radius:999px;padding:4px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ex.complete .badge{color:var(--ok);background:var(--ok-soft)}
+.chev{flex:none;color:var(--muted);font-size:20px;transition:transform .2s;transform:rotate(90deg)}
+.ex.collapsed .chev{transform:none}
 .ex.collapsed .ex-b{display:none}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px}
-.pill{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--acc);color:#fff;font-weight:600}
-.pill.soft{background:var(--acc-soft);color:var(--ink);font-weight:400}
+.ex-b{margin-top:12px;animation:rise .25s ease-out}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.pill{font-size:13px;border-radius:999px;padding:4px 11px;background:var(--ink);color:var(--bg);font-weight:700}
+.pill.soft{background:var(--fill);color:var(--ink);font-weight:500}
 
-.demo{position:relative;border-radius:12px;overflow:hidden;background:#111;aspect-ratio:3/2;cursor:zoom-in}
+.demo{position:relative;border-radius:18px;overflow:hidden;background:#111;aspect-ratio:3/2;cursor:zoom-in}
 .demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .demo img.b{animation:swap 2.6s infinite}
 @keyframes swap{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
-.demo.svg{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.demo.svg{background:var(--fill);color:var(--ink)}
 .demo.svg svg{position:absolute;inset:0;width:100%;height:100%}
 .stick g{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 .stick .hl{stroke:var(--acc)}
 .stick .head{fill:currentColor;stroke:none}
 .stick .floor{stroke:var(--line);stroke-width:3}
-.tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:999px;padding:3px 9px}
-.imgnote{font-size:12px;color:var(--muted);margin:4px 2px 0}
-.mus{display:flex;gap:10px;align-items:center;margin:10px 0 2px}
-.bm{flex:none;width:136px;height:auto}
+.tag{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
+.imgnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.mus{display:flex;gap:12px;align-items:center;margin:12px 0 4px;background:var(--fill);border-radius:16px;padding:10px}
+.bm{flex:none;width:128px;height:auto}
 .bm .base{fill:var(--body)}
 .bm .mu{fill:var(--mus)}
 .bm .mp{fill:var(--acc)}
 .bm .ms{fill:var(--acc2)}
 .bm text{font-size:13px;fill:var(--muted);text-anchor:middle}
 .mchips{flex:1;min-width:0;font-size:13px}
-.mchips .lbl{font-size:12px;color:var(--muted);margin:2px 0}
-.mchips .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
-.mchip{border-radius:999px;padding:2px 9px;font-size:13px}
+.mchips .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:2px 0 4px}
+.mchips .row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.mchip{border-radius:999px;padding:3px 10px;font-size:13px}
 .mchip.p{background:var(--acc);color:#fff;font-weight:600}
 .mchip.s{background:var(--acc-soft)}
-.how ul{margin:6px 0;padding-left:20px;font-size:15px}
-.how li{margin:3px 0}
-.how a{color:var(--acc);font-size:14px;display:inline-block;padding:6px 0}
+details.how{margin-top:8px}
+details.how summary{cursor:pointer;font-weight:700;list-style:none;padding:8px 0;min-height:40px;display:flex;align-items:center;gap:8px}
+details.how summary::after{content:"›";margin-left:auto;color:var(--muted);font-size:20px;transition:transform .2s}
+details[open].how summary::after{transform:rotate(90deg)}
+.how ul{margin:2px 0 6px;padding-left:20px;font-size:15px}
+.how li{margin:4px 0}
+.how a{color:var(--acc);font-size:14px;font-weight:600;display:inline-block;padding:6px 0;text-decoration:none}
 .last{font-size:13px;color:var(--muted);margin:8px 0 0}
-.tip{font-size:13px;background:var(--ok-soft);border-radius:8px;padding:6px 10px;margin:6px 0 0}
+.tip{font-size:13px;background:var(--ok-soft);border-radius:12px;padding:8px 12px;margin:8px 0 0}
 
-.sets{margin-top:8px}
-.set{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px dashed var(--line)}
-.set .no{width:20px;text-align:center;color:var(--muted);font-size:14px;flex:none}
+.sets{margin-top:10px}
+.set{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
+.set .no{width:20px;text-align:center;color:var(--muted);font-size:14px;font-weight:700;flex:none}
 .f{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
-.f input{width:100%;height:48px;text-align:center;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:19px;font-weight:600;padding:0 2px;-webkit-appearance:none;appearance:none}
-.f input:focus{outline:2px solid var(--acc);outline-offset:0;border-color:transparent}
+.f input{width:100%;height:48px;text-align:center;border:none;border-radius:14px;background:var(--fill);font-size:19px;font-weight:700;padding:0 2px;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+.f input:focus,.stp input:focus{outline:2px solid var(--acc);outline-offset:0}
 .f small{font-size:11px;color:var(--muted);line-height:1.3}
-.set select{height:48px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px;width:64px;flex:none;padding:0 4px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
-.tick{flex:none;width:52px;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-size:22px;color:var(--muted);font-weight:700}
-.set.done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
-.set.done input,.set.done select{background:var(--ok-soft);border-color:transparent}
+.set select{height:48px;border:none;border-radius:14px;background:var(--fill);font-size:16px;width:64px;flex:none;padding:0 4px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
+.tick{flex:none;width:52px;height:48px;border-radius:14px;border:none;background:var(--fill);font-size:22px;color:var(--muted);font-weight:800}
+.set.done .tick{background:var(--ok);color:#fff}
+.set.done input,.set.done select{background:var(--ok-soft)}
 .set.shake{animation:shake .35s}
-@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-.ex-actions{display:flex;gap:8px;margin-top:8px}
-.ex-actions button{flex:1;border:1px dashed var(--line);background:none;border-radius:12px;padding:10px;font-size:14px;color:var(--muted);min-height:44px}
-textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:10px;font-size:16px;resize:vertical}
-.primary{width:100%;border:none;border-radius:14px;background:var(--acc);color:#fff;font-weight:700;padding:15px;font-size:17px;margin-top:10px;min-height:52px}
-.secondary{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 14px;min-height:44px}
-.okmsg{color:var(--ok);font-weight:600;margin:8px 0 0}
+.ex-actions{display:flex;gap:8px;margin-top:10px}
+.ex-actions button{flex:1;border:none;background:var(--fill);border-radius:14px;padding:10px;font-size:14px;font-weight:600;color:var(--muted);min-height:44px}
+textarea{width:100%;min-height:100px;border:none;border-radius:16px;background:var(--fill);padding:12px 14px;font-size:16px;resize:vertical}
+textarea:focus{outline:2px solid var(--acc)}
+.primary{width:100%;border:none;border-radius:18px;background:var(--grad);color:#fff;font-weight:800;padding:15px;font-size:17px;margin-top:12px;min-height:56px;box-shadow:0 10px 24px -10px rgba(176,40,140,.6)}
+.secondary{border:none;border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;min-height:50px;font-weight:700}
+.okmsg{color:var(--ok);font-weight:700;margin:10px 0 0}
 ul.info{margin:6px 0;padding-left:20px}
 ul.info li{margin:4px 0}
 
-/* ---------- calendar ---------- */
-.cal-phase{font-size:13px;font-weight:700;color:var(--acc);margin:18px 0 6px;text-transform:uppercase;letter-spacing:.03em}
-.cal-row{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;margin:6px 0;min-height:56px}
-.cal-row .d{width:56px;flex:none;font-weight:700}
-.cal-row .d small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-.cal-row .t{flex:1;min-width:0;font-size:15px}
-.cal-row .s{font-size:13px;color:var(--muted);white-space:nowrap}
-.cal-row.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.cal-row.fin .s{color:var(--ok);font-weight:600}
-.cal-row.off .t{color:var(--muted)}
+/* ---------- history ---------- */
+.cal-phase{font-size:12px;font-weight:700;color:var(--muted);margin:22px 4px 6px;text-transform:uppercase;letter-spacing:.06em}
+.cal-row{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border:none;background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:10px 14px 10px 10px;margin:8px 0;min-height:64px}
+.cal-row .d{width:50px;height:50px;flex:none;font-weight:800;font-size:15px;border-radius:14px;background:var(--fill);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.cal-row .d small{display:block;font-weight:600;color:var(--muted);font-size:11px}
+.cal-row .t{flex:1;min-width:0;font-size:15px;font-weight:600}
+.cal-row .t small{font-weight:400}
+.cal-row .s{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;background:var(--fill);border-radius:999px;padding:4px 10px}
+.cal-row.today{background:var(--grad);color:#fff;box-shadow:0 12px 28px -12px rgba(176,40,140,.6)}
+.cal-row.today .d{background:rgba(255,255,255,.2)}
+.cal-row.today .d small{color:#fff;opacity:.85}
+.cal-row.today .s{background:rgba(255,255,255,.22);color:#fff}
+.cal-row.fin .s{color:var(--ok);background:var(--ok-soft)}
 
-/* ---------- start + focus mode ---------- */
-.startbtn{margin:12px 0 4px;font-size:19px;min-height:58px}
-.listhead{font-size:13px;font-weight:700;color:var(--acc);margin:16px 0 2px;text-transform:uppercase;letter-spacing:.03em}
-.ex-t .sub{font-size:13px;color:var(--muted)}
+/* ---------- focus mode ---------- */
 html.focusing,html.focusing body{overflow:hidden}
 .focus{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-  padding:calc(var(--sat) + 8px) calc(12px + var(--sar)) calc(var(--sab) + 28px) calc(12px + var(--sal))}
+  padding:calc(var(--sat) + 8px) calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
 .ftop,.fbody{max-width:620px;margin:0 auto}
-.ftop{display:flex;align-items:center;gap:10px;padding:4px 0 10px}
-.fprog{flex:1;min-width:0;font-weight:600}
-.fprog .pbar{margin:5px 0 0}
-.focus .demo{aspect-ratio:16/10}
-.fname h2{margin:12px 0 0;font-size:23px;line-height:1.25}
-.fform h3{margin:0 0 4px}
-.frow{display:flex;gap:8px;margin:10px 0 12px}
-.frow .f input{height:62px;font-size:28px}
-.frow .f small{font-size:13px}
-.rirs{display:flex;gap:6px;margin:6px 0 14px}
-.rirs button{flex:1;min-width:0;min-height:50px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:19px;font-weight:700;color:var(--ink)}
-.rirs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.linkbtn{display:block;margin:8px auto 0;border:none;background:none;color:var(--muted);font-size:14px;text-decoration:underline;min-height:44px}
-.ftimer{background:var(--ink);color:var(--bg);border-radius:24px;padding:22px 16px 16px;text-align:center;margin:6px 0 12px}
-.ftimer.over{background:var(--warn);color:#fff}
-.flbl{font-size:15px;opacity:.85}
-.ftime{font-size:92px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;margin:8px 0 12px}
-.ftimer .bar{height:8px;border-radius:8px;background:rgba(127,127,127,.35);overflow:hidden;margin:0 0 16px}
-.ftimer .bar i{display:block;height:100%;background:var(--acc);width:100%}
-.ftimer .btns{display:flex;gap:10px}
-.ftimer .btns button{flex:1;border:none;border-radius:14px;min-height:54px;font-size:18px;font-weight:700;background:rgba(127,127,127,.3);color:inherit}
-.fnx{display:flex;gap:12px;align-items:center;margin-top:6px}
-.fnx img{width:96px;height:64px;object-fit:cover;border-radius:10px;background:#111;flex:none}
-.fdone{text-align:center;margin:28px 0 8px}
-.fdone .big{font-size:60px;line-height:1.1}
-.fdone h2{margin:6px 0 2px}
+.fbody{animation:rise .3s ease-out;padding-bottom:calc(var(--sab) + 20px)}
+.ftop{display:flex;align-items:center;gap:12px;padding:4px 0 12px}
+.fclose{flex:none;width:40px;height:40px;border:none;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-size:18px;display:grid;place-items:center}
+.fprog{flex:1;min-width:0}
+.segs{display:flex;gap:4px}
+.segs i{flex:1;height:5px;border-radius:5px;background:var(--line);overflow:hidden}
+.segs i b{display:block;height:100%;background:var(--grad);transition:width .4s}
+.segs i.cur{background:color-mix(in srgb,var(--acc) 25%,var(--line))}
+.flabel{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.05em}
+.focus .demo{aspect-ratio:2/1;border-radius:24px}
+.fname{margin:14px 2px 0}
+.fname .eyebrow{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em}
+.fname h2{margin:2px 0 0;font-size:26px}
+.fmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.fmeta div{background:var(--card);box-shadow:var(--shadow);border-radius:16px;padding:10px 12px}
+.fmeta small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fmeta b{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fmeta b span{font-size:14px;color:var(--muted);font-weight:600}
+.fform{margin-top:14px}
+.fform h3{margin:0 0 6px}
+.stp{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.stp > small{flex:1;font-size:15px;font-weight:700;color:var(--ink)}
+.stp-in{display:flex;align-items:center;gap:6px}
+.stp-in button{width:48px;height:48px;border-radius:50%;border:none;background:var(--fill);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
+.stp-in input{width:86px;height:52px;border:none;border-radius:14px;background:transparent;text-align:center;font-size:30px;font-weight:800;padding:0;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
+.rirhead{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 8px}
+.rirhead span{font-size:15px;font-weight:700}
+.rirhead small{font-size:12px;font-weight:700;color:var(--acc);background:var(--acc-soft);border-radius:999px;padding:3px 9px}
+.rirs{display:flex;gap:4px;background:var(--fill);border-radius:16px;padding:4px}
+.rirs button{flex:1;min-width:0;min-height:48px;border:none;border-radius:12px;background:transparent;font-size:18px;font-weight:800;color:var(--muted)}
+.rirs button.on{background:var(--card);color:var(--acc);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.rirhint{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin:6px 4px 0}
+.factions{position:sticky;bottom:0;margin:16px -14px 0;padding:12px 14px calc(var(--sab) + 12px);background:linear-gradient(to bottom,transparent,var(--bg) 22%)}
+.factions .primary{margin-top:0}
+.linkbtn{display:block;margin:4px auto 0;border:none;background:none;color:var(--muted);font-size:14px;font-weight:600;min-height:40px}
+.ftimer{text-align:center;margin:8px 0 0}
+.dial{position:relative;width:min(78vw,300px);aspect-ratio:1;margin:8px auto 18px}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial circle{fill:none;stroke-width:12;stroke-linecap:round}
+.dial .trk{stroke:var(--line)}
+.dial .val{stroke:url(#gradRing);transition:stroke-dashoffset .25s linear}
+.ftimer.over .dial .val{stroke:var(--warn)}
+.dial-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.flbl{font-size:14px;font-weight:700;color:var(--muted)}
+.ftime{font-size:76px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.03em;margin-top:4px}
+.ftimer.over .ftime,.ftimer.over .flbl{color:var(--warn)}
+.ftimer .btns{display:flex;gap:12px;justify-content:center}
+.ftimer .btns button{width:96px;border:none;border-radius:999px;min-height:50px;font-size:17px;font-weight:800;background:var(--card);box-shadow:var(--shadow)}
+.fnext{display:flex;gap:12px;align-items:center;margin-top:22px}
+.fnext img{width:72px;height:72px;object-fit:cover;border-radius:16px;background:#111;flex:none}
+.fnext small{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.fnext b{display:block;font-size:17px}
+.fdone{text-align:center;margin:28px 0 10px}
+.medal{width:96px;height:96px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-size:46px;margin:0 auto 12px;box-shadow:0 14px 30px -10px rgba(176,40,140,.6)}
+.fdone h2{margin:6px 0 2px;font-size:26px}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 4px}
+.statgrid div{background:var(--card);box-shadow:var(--shadow);border-radius:18px;padding:14px 8px;text-align:center}
+.statgrid b{display:block;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums}
+.statgrid small{font-size:12px;color:var(--muted);font-weight:600}
 .wide{width:100%}
-.shake{animation:shake .35s}
 
-/* ---------- bottom nav ---------- */
-.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
-  background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);
-  border-top:1px solid var(--line);padding:0 var(--sar) var(--sab) var(--sal)}
-.bnav button{position:relative;flex:1;max-width:200px;height:var(--nav-h);border:none;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--muted)}
-.bnav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bnav button.on{color:var(--acc);font-weight:600}
+/* ---------- bottom nav (floating) ---------- */
+.bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));z-index:30;display:flex;gap:4px;width:min(calc(100% - 32px),360px);
+  background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);
+  border-radius:999px;padding:6px;box-shadow:0 10px 30px rgba(20,5,30,.18),0 0 0 1px var(--line)}
+.bnav button{position:relative;flex:1;height:52px;border:none;background:none;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:700;color:var(--muted)}
+.bnav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button.on{color:var(--acc);background:var(--acc-soft)}
 
-/* ---------- rest bar ---------- */
-.rest{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--sab));z-index:25;padding:0 calc(10px + var(--sar)) 8px calc(10px + var(--sal))}
-.rest-in{max-width:620px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:20px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}
+/* ---------- rest bar (khi tick ở danh sách) ---------- */
+.rest{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--sab) + 22px);z-index:25;padding:0 calc(14px + var(--sar)) 0 calc(14px + var(--sal))}
+.rest-in{max-width:620px;margin:0 auto;background:var(--ink);color:var(--bg);border-radius:24px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.3)}
 .rest .top{display:flex;align-items:baseline;gap:10px}
-.rest .lbl{font-size:13px;opacity:.85;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rest .time{font-size:44px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+.rest .lbl{font-size:13px;opacity:.8;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rest .time{font-size:42px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05;letter-spacing:-.02em}
 .rest.over .rest-in{background:var(--warn);color:#fff}
 .rest .bar{height:5px;border-radius:5px;background:rgba(127,127,127,.35);margin:6px 0 10px;overflow:hidden}
 .rest .bar i{display:block;height:100%;background:var(--acc);width:100%}
 .rest .btns{display:flex;gap:8px}
-.rest .btns button{flex:1;border:none;border-radius:12px;min-height:46px;font-weight:700;font-size:16px;background:rgba(127,127,127,.3);color:inherit}
-.rest .btns button.go{background:var(--acc);color:#fff;flex:1.5}
+.rest .btns button{flex:1;border:none;border-radius:14px;min-height:46px;font-weight:800;font-size:16px;background:rgba(127,127,127,.3);color:inherit}
+.rest .btns button.go{background:var(--grad);color:#fff;flex:1.5}
 
 /* ---------- dialogs ---------- */
-dialog{border:none;border-radius:20px;padding:18px;width:min(94vw,520px);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog label{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
-dialog input[type=url],dialog input[type=number]{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);padding:0 12px;font-size:16px}
-dialog .btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+dialog{border:none;border-radius:28px;padding:18px;width:min(94vw,520px);max-height:90vh;max-height:90dvh;overflow:auto;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,0,20,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #zoom{padding:0;width:min(100vw,620px)}
-#zoom .zin{padding:14px 16px calc(16px + var(--sab))}
+#zoom .zin{padding:16px 18px calc(18px + var(--sab))}
 #zoom .demo{border-radius:0;cursor:default}
-#zoom .bm{width:150px}
+#zoom .bm{width:140px}
 .zhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
 .zhead div{flex:1}
-footer{font-size:13px;color:var(--muted);text-align:center;margin:20px 0}
-@media (prefers-reduced-motion:reduce){.demo img.b{animation-duration:5s}}
+.zhead h3{font-size:22px;font-weight:800}
+footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-height:1.6}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.demo img.b{animation-duration:5s!important}}
 </style>
 </head>
 <body>
@@ -610,9 +689,10 @@ function cardHTML(ex, idx){
   const ph = phaseOf(view.date);
   const p1 = cur.day.kind === 'gym' && !cur.day.light && ph && ph.n === 1 && ex.sets > 2;
   return `<article class="card ex" data-ex="${ex.id}">
-    <div class="ex-h" data-act="toggle"><span class="num">${idx+1}</span>
+    <div class="ex-h" data-act="toggle">
+      <div class="thumb">${ex.img ? `<img src="img/${ex.id}-0.jpg" alt="" loading="lazy" decoding="async">` : ''}<span class="idx">${idx+1}</span></div>
       <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div><div class="sub">${esc(setLabel({...ex, sets: rows.length}))} · nghỉ ${restFor(ex)}s</div></div>
-      <span class="badge"></span><span class="chev">▾</span></div>
+      <span class="badge"></span><span class="chev">›</span></div>
     <div class="ex-b">
       <div class="meta"><span class="pill">${esc(setLabel(ex))}</span><span class="pill soft">${ex.kind === 'load' ? 'Tạ thử: ' : ''}${esc(ex.start)}</span>${ex.kind !== 'task' ? `<span class="pill soft">Nghỉ ${restFor(ex)}s</span>` : ''}</div>
       ${demoHTML(ex)}
@@ -630,13 +710,18 @@ function cardHTML(ex, idx){
 
 const dname = t => ROTATION.includes(t) ? 'Day '+t : (DAYS[t] ? DAYS[t].short : t);
 // Giải thích vì sao hôm nay gợi ý buổi này
-function whyHTML(sug, date){
-  let h = '';
-  if (sug.lastRot) h += `<div class="small muted">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WDL[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)}) → hôm nay tập <b>${esc(dname(sug.type))}</b>.</div>`;
-  if (!sug.last) h += `<div class="note">${esc(FIRST_NOTE)}</div>`;
-  else if (diffDays(sug.last.date, date) === 1) h += `<div class="note">Hôm qua vừa tập ${esc(dname(sug.last.type))}. Giáo án nên nghỉ 1 ngày giữa 2 buổi; nếu vẫn tập hôm nay thì giữ tạ nhẹ hơn, RIR cao hơn.</div>`;
-  return h;
+function whyLine(sug){
+  if (!sug.lastRot) return '';
+  return `<div class="why">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WD[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)}) → hôm nay: <b>${esc(dname(sug.type))}</b></div>`;
 }
+function whyNotes(sug, date){
+  if (!sug.last) return `<div class="note">👋 ${esc(FIRST_NOTE)}</div>`;
+  if (diffDays(sug.last.date, date) === 1) return `<div class="note">😴 Hôm qua vừa tập ${esc(dname(sug.last.type))}. Giáo án nên nghỉ 1 ngày giữa 2 buổi; nếu vẫn tập hôm nay thì giữ tạ nhẹ hơn, RIR cao hơn.</div>`;
+  return '';
+}
+const splitTitle = s => { const i = s.indexOf(' – '); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 3)]; };
+// ước lượng thời gian buổi: khởi động ~8 phút + mỗi set ~45 giây + thời gian nghỉ
+const estMinutes = (exs, s) => Math.round((8 + exs.reduce((a, e) => a + s.sets[e.id].length * (45 + restFor(e)) / 60, 0)) / 5) * 5;
 
 function renderDay(){
   renderHeader();
@@ -650,36 +735,42 @@ function renderDay(){
   const key = view.date+'_'+type;
   const session = day.kind === 'info' ? null : ensureSession(key, type, day, view.date, exs);
   cur = {key, type, day, session, exs};
+  const [title, sub] = splitTitle(day.title);
+  const isSug = !on.length && type === sug.type;
+  const when = view.date === today() ? 'hôm nay' : WD[parseD(view.date).getDay()] + ' ' + dm(view.date);
 
-  let h = '';
-  if (ph) h += `<section class="card phase"><div class="small muted">Giai đoạn ${ph.n} · ${dm(ph.from)}–${dm(ph.to)}</div>
-    <div><b>${esc(ph.name)}</b> · RIR mục tiêu <b>${esc(ph.rir)}</b></div><div class="small">${esc(ph.note)}</div></section>`;
+  let h = `<section class="hero"><div class="hero-top"><div class="hero-info">
+      <div class="eyebrow">${on.length ? 'Buổi tập' : isSug ? 'Gợi ý' : 'Đã chọn'} · ${esc(when)}</div>
+      <h1>${esc(title)}</h1>${sub ? `<div class="hero-sub">${esc(sub)}</div>` : ''}</div>
+      ${session ? `<div class="ring"><svg viewBox="0 0 44 44"><circle class="trk" cx="22" cy="22" r="19"/><circle class="val" id="ringVal" cx="22" cy="22" r="19" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><span id="progress"></span></div>` : ''}</div>`;
+  if (session) h += `<div class="stats"><span><b>${exs.length}</b> bài</span><span><b>${exs.reduce((a,e) => a + session.sets[e.id].length, 0)}</b> set</span><span>~<b>${estMinutes(exs, session)}</b> phút</span>${ph ? `<span>RIR <b>${esc(ph.rir)}</b></span>` : ''}</div>`;
+  if (isSug) h += whyLine(sug);
+  if (session) h += `<button class="hero-btn" id="startBtn">${esc(startLabel(session))}</button>`;
+  h += '</section>';
+
+  if (ph) h += `<div class="strip">Giai đoạn ${ph.n} · <b>${esc(ph.name)}</b> — ${esc(ph.note)}</div>`;
+  if (day.note) h += `<div class="strip">${esc(day.note)}</div>`;
   if (CHECKPOINTS[view.date]) h += `<div class="note">${esc(CHECKPOINTS[view.date])}</div>`;
+  if (isSug) h += whyNotes(sug, view.date);
 
-  const chips = [['', `${on.length ? 'Đã ghi' : 'Gợi ý'} (${dname(auto)})`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ']];
+  const chips = [['', `${on.length ? 'Đã ghi' : 'Gợi ý'} · ${dname(auto)}`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ']];
   const sel = view.type && DAYS[view.type] ? view.type : '';
-  h += `<div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${sel === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
-
-  h += `<div class="daytitle"><h2>${esc(day.title)}</h2>${session ? '<span class="progress" id="progress"></span>' : ''}</div>`;
-  if (session) h += `<div class="pbar"><i id="pbar"></i></div>`;
-  if (!on.length && type === sug.type) h += whyHTML(sug, view.date);
-  if (day.note) h += `<div class="small muted">${esc(day.note)}</div>`;
+  h += `<div class="seglabel">Đổi buổi</div><div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${sel === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
   if (day.kind === 'info') {
     h += `<section class="card"><ul class="info">${day.info.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>`;
   } else {
-    h += `<button class="primary startbtn" id="startBtn">${esc(startLabel(session))}</button>`;
     if (day.warmup) {
       const w = session.warmup;
       const n = WARMUP.filter((_,i) => w[i]).length;
-      h += `<details class="card warm"><summary>Khởi động trước khi tập <span class="muted small" id="warmCount">${n}/${WARMUP.length}</span></summary>
+      h += `<details class="card warm"><summary><span class="wicon">🔥</span><span class="wt">Khởi động<small>${WARMUP.length} động tác · khoảng 8 phút</small></span><span class="count" id="warmCount">${n}/${WARMUP.length}</span></summary>
         <div class="checks">${WARMUP.map(([nm,q],i) => `<label><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''}> ${esc(nm)}<span class="q">${esc(q)}</span></label>`).join('')}</div>
         <div class="small muted">Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
     }
-    h += `<div class="listhead">Danh sách bài · ${exs.length} bài</div>`;
+    h += `<div class="sechead"><h3>Bài tập</h3><span>${exs.length} bài · bấm để xem chi tiết</span></div>`;
     h += exs.map(cardHTML).join('');
     h += `<section class="card"><h3>Kết thúc buổi</h3>
-      <p class="small muted" style="margin:4px 0 8px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
+      <p class="small muted" style="margin:4px 0 10px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
       <textarea id="note" placeholder="Ví dụ: hôm nay hơi mệt, tay trái kéo yếu hơn tay phải…"></textarea>
       <button class="primary" id="finishBtn"></button><p class="okmsg" id="finishMsg"></p></section>`;
   }
@@ -698,7 +789,7 @@ function updateCard(ex, initial){
   const rows = cur.session.sets[ex.id];
   const d = rows.filter(r => r.done).length;
   const complete = isComplete(ex.id);
-  el.querySelector('.badge').textContent = complete ? '✓ Xong' : `${d}/${rows.length} set`;
+  el.querySelector('.badge').textContent = complete ? '✓ Xong' : `${d}/${rows.length}`;
   el.classList.toggle('complete', complete);
   if (initial) el.classList.toggle('collapsed', !expanded.has(ex.id)); // màn chính: mặc định chỉ hiện danh sách bài
 }
@@ -710,8 +801,8 @@ function updateProgress(){
   const el = $('#progress'); if (!el) return;
   const all = cur.exs.flatMap(e => cur.session.sets[e.id] || []);
   const d = all.filter(r => r.done).length;
-  el.textContent = `${d}/${all.length} set`;
-  $('#pbar').style.width = (all.length ? d / all.length * 100 : 0) + '%';
+  el.textContent = `${d}/${all.length}`;
+  $('#ringVal').setAttribute('stroke-dashoffset', String(100 - (all.length ? d / all.length * 100 : 0)));
   const b = $('#startBtn'); if (b) b.textContent = startLabel(cur.session);
 }
 function updateFinish(){
@@ -725,7 +816,7 @@ function renderCal(){
   const t = today();
   const on = sessionsOn(t), next = on.length ? on[on.length-1].type : suggestFor(t).type;
   let h = `<button class="cal-row today" data-date="${t}"><span class="d">${dm(t)}<small>${WD[parseD(t).getDay()]}</small></span>
-    <span class="t">${on.length ? 'Hôm nay' : 'Buổi tiếp theo'}: <b>${esc(DAYS[next].title)}</b></span><span class="s">Mở ›</span></button>`;
+    <span class="t"><small style="display:block;opacity:.85">${on.length ? 'Hôm nay' : 'Buổi tiếp theo'}</small>${esc(DAYS[next].title)}</span><span class="s">Mở ›</span></button>`;
   const all = Object.values(S.sessions).filter(s => s.touched && isGym(s.type) && (countDone(s) > 0 || s.finishedAt || s.note)).sort(byTime).reverse();
   if (!all.length) h += `<p class="muted" style="text-align:center;margin:24px 0">Chưa có buổi tập nào được ghi.</p>`;
   else h += `<div class="cal-phase">Đã tập · ${all.filter(trained).length} buổi</div>`;
@@ -934,54 +1025,65 @@ function renderFocus(){
   if (!F.open) return;
   const pos = nextPos();
   if (F.phase === 'set' && !pos) F.phase = 'done';
-  const all = cur.exs.flatMap(e => cur.session.sets[e.id]), d = all.filter(r => r.done).length;
   const where = pos && F.phase !== 'done'
     ? `${F.phase === 'rest' ? 'Tiếp: ' : ''}Bài ${cur.exs.indexOf(pos.ex)+1}/${cur.exs.length} · Set ${pos.i+1}/${cur.session.sets[pos.ex.id].length}`
     : 'Kết thúc buổi';
-  const top = `<div class="ftop"><button class="iconbtn" data-f-act="close" aria-label="Về danh sách bài">✕</button>
-    <div class="fprog"><div class="small">${esc(where)}</div><div class="pbar"><i style="width:${all.length ? d/all.length*100 : 0}%"></i></div></div>
-    <span class="small muted">${d}/${all.length} set</span></div>`;
+  const segs = cur.exs.map(e => {
+    const rows = cur.session.sets[e.id], p = rows.length ? rows.filter(r => r.done).length / rows.length * 100 : 0;
+    return `<i class="${pos && F.phase !== 'done' && pos.ex.id === e.id ? 'cur' : ''}"><b style="width:${p}%"></b></i>`;
+  }).join('');
+  const top = `<div class="ftop"><button class="fclose" data-f-act="close" aria-label="Về danh sách bài">✕</button>
+    <div class="fprog"><div class="segs">${segs}</div><div class="flabel">${esc(where)}</div></div></div>`;
   const body = F.phase === 'rest' ? focusRestHTML(pos) : F.phase === 'done' ? focusDoneHTML() : focusSetHTML(pos);
   $('#focus').innerHTML = top + `<div class="fbody">${body}</div>`;
   $('#focus').scrollTop = 0;
   if (F.phase === 'rest') tickRest();
 }
+const kgStep = ex => /Dumbbell|Goblet/.test(ex.name) ? 1 : 2.5;
+function stepperHTML(k, val, label, mode, step){
+  return `<div class="stp"><small>${esc(label)}</small><div class="stp-in"><button type="button" data-step="${-step}" data-k="${k}" aria-label="Giảm ${esc(label)}">−</button><input data-f="${k}" inputmode="${mode}" enterkeyhint="done" autocomplete="off" value="${esc(val)}" aria-label="${esc(label)}"><button type="button" data-step="${step}" data-k="${k}" aria-label="Tăng ${esc(label)}">+</button></div></div>`;
+}
 function focusSetHTML({ex, i}){
   const s = cur.session, rows = s.sets[ex.id], r = rows[i], unit = UNIT[ex.kind];
   const last = lastFor(ex.id, s.key), ph = phaseOf(view.date);
   const li = last ? Math.min(i, last.rows.length-1) : -1, lr = last ? last.rows[li] : null;
-  let h = demoHTML(ex) + `<div class="fname"><h2>${esc(ex.name)}</h2><div class="jp">${esc(ex.jp)}</div></div>
-    <div class="meta"><span class="pill">Set ${i+1}/${rows.length} · ${esc(targetText(ex))}</span>${ex.kind === 'load' ? `<span class="pill soft">Tạ thử: ${esc(ex.start)}</span>` : ''}<span class="pill soft">Nghỉ ${restFor(ex)}s</span></div>`;
-  if (lr) h += `<div class="last">Lần trước (${dm(last.date)}), set ${li+1}: ${esc(rowSummary(ex, lr))}${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}</div>`;
+  const vStep = ex.kind === 'time' ? 5 : 1;
+  let h = demoHTML(ex) + `<div class="fname"><div class="eyebrow">Bài ${cur.exs.indexOf(ex)+1}/${cur.exs.length} · ${esc(ex.jp)}</div><h2>${esc(ex.name)}</h2></div>
+    <div class="fmeta"><div><small>Set</small><b>${i+1}<span> / ${rows.length}</span></b></div><div><small>Mục tiêu</small><b>${esc(targetText(ex))}</b></div><div><small>Nghỉ</small><b>${restFor(ex)}s</b></div></div>`;
+  if (lr) h += `<div class="last">Lần trước (${dm(last.date)}), set ${li+1}: <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}</div>`;
+  else if (ex.kind === 'load') h += `<div class="last">Tạ thử gợi ý: <b>${esc(ex.start)}</b></div>`;
   if (i === 0) h += tipFor(ex, last, ph);
   h += howHTML(ex, false);
-  h += `<section class="card fform" data-ex="${ex.id}" data-i="${i}"><h3>Xong set ${i+1}? Nhập kết quả</h3><div class="frow">`;
-  if (ex.kind === 'load') h += inputHTML('kg', r.kg, 'kg', 'decimal');
-  if (ex.uni) h += inputHTML('l', r.l, unit+' trái', 'numeric') + inputHTML('r', r.r, unit+' phải', 'numeric');
-  else h += inputHTML('v', r.v, unit, 'numeric');
-  h += '</div>';
-  if (needsRir(ex)) h += `<div class="small muted">RIR – còn sức làm thêm mấy rep nữa?${ph && ph.rir ? ` (mục tiêu ${esc(ph.rir)})` : ''}</div>
-    <div class="rirs">${['0','1','2','3','4','5'].map(n => `<button data-rir="${n}" class="${String(r.rir ?? '') === n ? 'on' : ''}">${n === '5' ? '5+' : n}</button>`).join('')}</div>`;
-  return h + `<button class="primary" data-f-act="send">Gửi ✓</button>
-    <button class="linkbtn" data-f-act="skip">Bỏ qua bài này</button></section>`;
+  h += `<section class="card fform" data-ex="${ex.id}" data-i="${i}"><h3>Kết quả set ${i+1}</h3>`;
+  if (ex.kind === 'load') h += stepperHTML('kg', r.kg, 'Mức tạ (kg)', 'decimal', kgStep(ex));
+  if (ex.uni) h += stepperHTML('l', r.l, `Bên trái (${unit})`, 'numeric', vStep) + stepperHTML('r', r.r, `Bên phải (${unit})`, 'numeric', vStep);
+  else h += stepperHTML('v', r.v, unit === 'reps' ? 'Số reps' : `Thời gian (${unit})`, 'numeric', vStep);
+  if (needsRir(ex)) h += `<div class="rirhead"><span>RIR · còn làm thêm được mấy rep?</span>${ph && ph.rir ? `<small>mục tiêu ${esc(ph.rir)}</small>` : ''}</div>
+    <div class="rirs">${['0','1','2','3','4','5'].map(n => `<button data-rir="${n}" class="${String(r.rir ?? '') === n ? 'on' : ''}">${n === '5' ? '5+' : n}</button>`).join('')}</div>
+    <div class="rirhint"><span>0 = kiệt sức</span><span>5+ = còn rất dư</span></div>`;
+  return h + `</section><div class="factions"><button class="primary" data-f-act="send">Gửi kết quả ✓</button>
+    <button class="linkbtn" data-f-act="skip">Bỏ qua bài này</button></div>`;
 }
 function focusRestHTML(pos){
-  let h = `<div class="ftimer" id="fTimer"><div class="flbl" id="fLbl">Nghỉ giữa hiệp</div><div class="ftime" id="fTime">0:00</div>
-    <div class="bar"><i id="fBar"></i></div>
+  let h = `<div class="ftimer" id="fTimer"><div class="dial"><svg viewBox="0 0 220 220" aria-hidden="true">
+      <defs><linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a8f"/><stop offset=".5" stop-color="#d0369b"/><stop offset="1" stop-color="#7b3fe4"/></linearGradient></defs>
+      <circle class="trk" cx="110" cy="110" r="100"/><circle class="val" id="fRing" cx="110" cy="110" r="100" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0"/></svg>
+    <div class="dial-in"><div class="flbl" id="fLbl">Nghỉ giữa hiệp</div><div class="ftime" id="fTime">0:00</div></div></div>
     <div class="btns"><button data-f-act="minus">−15s</button><button data-f-act="plus">+15s</button></div></div>`;
-  if (pos) h += `<section class="card"><div class="small muted">Tiếp theo</div><div class="fnx">${pos.ex.img ? `<img src="img/${pos.ex.id}-0.jpg" alt="">` : ''}
-    <div><b>${esc(pos.ex.name)}</b><div class="small">Set ${pos.i+1}/${cur.session.sets[pos.ex.id].length} · ${esc(targetText(pos.ex))}</div></div></div></section>`;
-  return h + `<button class="primary" data-f-act="go">${pos ? 'Vào set tiếp ▶' : 'Kết thúc buổi'}</button>`;
+  if (pos) h += `<section class="card fnext">${pos.ex.img ? `<img src="img/${pos.ex.id}-0.jpg" alt="">` : ''}
+    <div><small>Tiếp theo</small><b>${esc(pos.ex.name)}</b><span class="small muted">Set ${pos.i+1}/${cur.session.sets[pos.ex.id].length} · ${esc(targetText(pos.ex))}</span></div></section>`;
+  return h + `<div class="factions"><button class="primary" data-f-act="go">${pos ? 'Vào set tiếp ▶' : 'Kết thúc buổi'}</button></div>`;
 }
 function focusDoneHTML(){
   const s = cur.session, left = cur.exs.filter(e => !isComplete(e.id));
   const mins = s.startedAt ? Math.max(1, Math.round(((s.finishedAt || Date.now()) - s.startedAt)/60000)) : 0;
-  let h = `<div class="fdone"><div class="big">🎉</div><h2>${left.length ? 'Đã đi hết danh sách bài' : 'Xong tất cả các set!'}</h2>
-    <div class="muted">${countDone(s)} set${mins ? ' · ' + mins + ' phút' : ''}</div></div>`;
-  if (left.length) h += `<div class="note">Còn ${left.length} bài chưa xong: ${esc(left.map(e => e.name).join(', '))}.</div>
+  let h = `<div class="fdone"><div class="medal">${left.length ? '💪' : '🏆'}</div><h2>${left.length ? 'Đã đi hết danh sách bài' : 'Xong tất cả các set!'}</h2>
+    <div class="muted">${left.length ? 'Còn vài bài bị bỏ qua.' : 'Buổi tập tuyệt vời, nghỉ ngơi và ăn đủ nhé!'}</div></div>
+    <div class="statgrid"><div><b>${countDone(s)}</b><small>set</small></div><div><b>${mins || '–'}</b><small>phút</small></div><div><b>${cur.exs.length - left.length}/${cur.exs.length}</b><small>bài</small></div></div>`;
+  if (left.length) h += `<div class="note">Chưa xong: ${esc(left.map(e => e.name).join(', '))}.</div>
     <button class="secondary wide" data-f-act="resume">Tập tiếp các bài còn lại</button>`;
   return h + `<section class="card"><h3>Ghi chú cho PT</h3>
-    <p class="small muted" style="margin:4px 0 8px">Năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
+    <p class="small muted" style="margin:4px 0 10px">Năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
     <textarea id="fNote">${esc(s.note || '')}</textarea>
     <button class="primary" data-f-act="finish">${s.finishedAt ? 'Cập nhật ghi chú' : 'Hoàn thành buổi'}</button></section>`;
 }
@@ -991,7 +1093,7 @@ function drawFocusTimer(rem){
   $('#fTimer').classList.toggle('over', over);
   el.textContent = over ? '+' + mmss(-rem) : mmss(Math.ceil(rem));
   $('#fLbl').textContent = over ? 'Hết giờ nghỉ – vào set!' : 'Nghỉ giữa hiệp';
-  $('#fBar').style.width = over ? '0%' : Math.max(0, Math.min(100, rem / T.total * 100)) + '%';
+  $('#fRing').setAttribute('stroke-dashoffset', over ? '0' : String(100 - Math.max(0, Math.min(100, rem / T.total * 100))));
 }
 function focusRow(){
   const f = $('#focus .fform'); if (!f) return {};
@@ -1015,6 +1117,14 @@ function focusGo(){ haptic(); closeRest(); F.phase = 'set'; renderFocus(); }
 
 $('#focus').addEventListener('click', e => {
   const z = e.target.closest('[data-zoom]'); if (z) { openZoom(z.dataset.zoom); return; }
+  const st = e.target.closest('[data-step]');
+  if (st) {
+    const {row} = focusRow(); if (!row) return;
+    const k = st.dataset.k, inp = st.parentNode.querySelector('input');
+    const v0 = parseFloat(String(row[k] ?? '').replace(',', '.')) || 0;
+    row[k] = String(Math.max(0, Math.round((v0 + Number(st.dataset.step)) * 10) / 10));
+    inp.value = row[k]; touch(); saveSoon(); haptic(); return;
+  }
   const rb = e.target.closest('[data-rir]');
   if (rb) {
     const {f, row} = focusRow();
@@ -1042,7 +1152,7 @@ $('#focus').addEventListener('input', e => {
   const {row} = focusRow(); if (!row) return;
   row[k] = e.target.value.replace(',', '.').trim(); touch(); saveSoon();
 });
-$('#focus').addEventListener('focusin', e => { if (e.target.matches('.f input')) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
+$('#focus').addEventListener('focusin', e => { if (e.target.matches('.stp input')) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
 
 /* ============================ ĐỒNG HỒ NGHỈ ============================ */
 const REST_SEC = {c:90, i:60, p:30}; // giây nghỉ: bài chính | bài phụ | khởi động nhẹ
