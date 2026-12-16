@@ -99,7 +99,6 @@ details[open].warm summary::before,details[open].how summary::before{content:"�
 .stick .hl{stroke:var(--acc)}
 .stick .head{fill:currentColor;stroke:none}
 .stick .floor{stroke:var(--line);stroke-width:3}
-.stick .wall{fill:var(--line);stroke:none}
 .tag{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:999px;padding:3px 9px}
 .imgnote{font-size:12px;color:var(--muted);margin:4px 2px 0}
 .mus{display:flex;gap:10px;align-items:center;margin:10px 0 2px}
@@ -273,7 +272,7 @@ const MUSCLE = {
 };
 
 // kind: load = tạ + reps | bw = chỉ reps | time = giây | task = phút
-// rest: c = bài chính | i = bài phụ | p = tư thế
+// rest: c = bài chính | i = bài phụ | p = khởi động nhẹ (30s)
 // img: có ảnh img/<id>-0.jpg + -1.jpg | anim: hình động tự vẽ | m: nhóm cơ {p: chính, s: phụ}
 const EX = {
   hipthrust:{name:'Machine Hip Thrust',jp:'ヒップスラスト',kind:'load',rest:'c',start:'Mức nhẹ nhất của máy',yt:'machine hip thrust form',img:1,
@@ -339,30 +338,12 @@ const EX = {
   sideplank:{name:'Side Plank',jp:'サイドプランク',kind:'time',uni:true,rest:'i',start:'Bodyweight',yt:'side plank form',img:1,
     note:'Người mới có thể quỳ gối dưới chạm sàn.',m:{p:['obliques'],s:['glute_med','abs','delt_s']},
     cues:['Khuỷu ngay dưới vai, thân thẳng một đường','Đẩy hông lên, siết bụng và mông','Bên trái trước, ghi số giây mỗi bên']},
-  wallslide:{name:'Wall Slide',jp:'ウォールスライド',kind:'bw',rest:'p',start:'Bodyweight',yt:'wall slide exercise posture',anim:'wallslide',
-    m:{p:['midback','traps'],s:['delt_r','delt_s']},
-    cues:['Lưng, đầu, mông áp sát tường','Trượt tay lên, giữ cổ tay và khuỷu chạm tường','Hạ xuống, ép bả vai']},
-  chintuck:{name:'Chin Tuck',jp:'チンタック',kind:'bw',rest:'p',start:'Bodyweight',yt:'chin tuck exercise posture',anim:'chintuck',
-    m:{p:['neck'],s:['traps']},
-    cues:['Đứng thẳng, kéo cằm ra sau như tạo "cằm đôi"','Giữ 2–3 giây','Không cúi đầu xuống']},
-  slbalance:{name:'Single-Leg Balance',jp:'片脚バランス',kind:'time',uni:true,rest:'p',start:'Bodyweight',yt:'single leg balance exercise',anim:'balance',
-    m:{p:['glute_med','calves'],s:['abs','quads']},
-    cues:['Đứng một chân, gối hơi chùng','Siết bụng, mắt nhìn một điểm cố định','Chân trái trước']},
-  catwalk:{name:'Catwalk',jp:'ウォーキング練習',kind:'task',rest:'p',start:'Giày đế thấp → cao gót',yt:'catwalk runway walk tutorial',anim:'walk',
-    m:{p:['glutes','calves'],s:['abs','glute_med']},
-    cues:['Tăng dần thời gian đi giày cao gót theo sức chịu của bàn chân','Vai thả lỏng, cằm song song sàn, bước trên một đường thẳng','Dừng nếu đau bàn chân hoặc cổ chân']},
-  posing:{name:'Posing trước gương',jp:'ポージング',kind:'task',rest:'p',start:'Gương / quay video',yt:'pageant posing tutorial',anim:'pose',
-    m:{p:['abs','midback'],s:['delt_r','glutes']},
-    cues:['Quay video để tự xem lại','Luyện tư thế đứng, quay người, nụ cười','Giữ hơi thở đều, vai thả lỏng']},
   walk:{name:'Đi bộ nhẹ',jp:'ウォーキング',kind:'task',rest:'p',start:'Tốc độ thoải mái',yt:'',anim:'walk',
     m:{p:['quads','glutes','calves'],s:['hamstrings']},
     cues:['Treadmill hoặc ngoài trời','Vẫn nói chuyện được thành câu']},
   catcow:{name:'Cat-Cow',jp:'キャット＆カウ',kind:'bw',rest:'p',start:'Bodyweight',yt:'cat cow stretch',img:1,
     m:{p:['lowback','abs'],s:['midback']},
     cues:['Quỳ bốn điểm, tay dưới vai','Cong và võng lưng chậm theo nhịp thở']},
-  thoracic:{name:'Thoracic Rotation',jp:'胸椎回旋',kind:'bw',uni:true,rest:'p',start:'Bodyweight',yt:'thoracic rotation exercise',anim:'thoracic',
-    m:{p:['midback'],s:['obliques','chest']},
-    cues:['Quỳ bốn điểm, một tay đặt sau đầu','Xoay ngực mở lên trần, mắt nhìn theo khuỷu']},
   glutebridge:{name:'Glute Bridge',jp:'グルートブリッジ',kind:'bw',rest:'p',start:'Bodyweight',yt:'glute bridge form',img:1,
     m:{p:['glutes'],s:['hamstrings','abs']},
     cues:['Nằm ngửa, gót gần mông','Đẩy hông lên, siết mông 1 giây, không ưỡn lưng']},
@@ -380,17 +361,9 @@ const DAYS = {
   L:{title:'Full Body nhẹ – khoảng 50% volume',short:'Nhẹ',kind:'gym',light:true,warmup:true,
     note:'Tuần thi: RIR 4–5, không tập tới mỏi, không thử mức tạ mới.',ex:[
     ['hipthrust',2,'12'],['latpd',2,'12'],['seatedrow',1,'12'],['chest',1,'12'],['latraise',1,'15'],['facepull',1,'15'],['deadbug',1,'10']]},
-  ACT:{title:'Kích hoạt cơ nhẹ & Mobility (20–30 phút)',short:'Kích hoạt',kind:'gym',light:true,
+  ACT:{title:'Kích hoạt cơ nhẹ (20–30 phút)',short:'Kích hoạt',kind:'gym',light:true,
     note:'Chỉ đánh thức cơ, tạ rất nhẹ, không để mỏi.',ex:[
-    ['walk',1,'5',5],['catcow',1,'10'],['glutebridge',2,'12'],['abduct',1,'15'],['facepull',1,'15'],['wallslide',2,'12'],['deadbug',1,'8'],['slbalance',2,'30']]},
-  CW:{title:'Catwalk & Tư thế',short:'Catwalk',kind:'posture',
-    note:'3–4 ngày/tuần. Nếu mệt có thể chỉ làm phần tư thế. Tăng dần thời gian đi giày cao gót.',ex:[
-    ['wallslide',2,'12'],['chintuck',2,'10'],['slbalance',2,'30'],['calf',2,'15'],['catwalk',1,'10–15',12],['posing',1,'10']]},
-  MOB:{title:'Đi bộ & Mobility',short:'Mobility',kind:'posture',ex:[
-    ['walk',1,'20–30',25],['catcow',2,'10'],['thoracic',2,'8'],['wallslide',2,'12'],['glutebridge',2,'12'],['slbalance',2,'30']]},
-  SHOW:{title:'Nghỉ gym – Luyện trình diễn nhẹ',short:'Trình diễn',kind:'posture',
-    note:'Không làm mỏi chân. Ăn uống bình thường, ngủ đủ.',ex:[
-    ['wallslide',1,'12'],['chintuck',1,'10'],['catwalk',1,'10'],['posing',1,'10']]},
+    ['walk',1,'5',5],['catcow',1,'10'],['glutebridge',2,'12'],['abduct',1,'15'],['facepull',1,'15'],['deadbug',1,'8']]},
   REST:{title:'Nghỉ ngơi',short:'Nghỉ',kind:'info',info:[
     'Nghỉ ngơi hoàn toàn hoặc đi bộ nhẹ 20–30 phút.',
     'Ăn đủ: khoảng 1.800 kcal, 85 g protein, không cắt tinh bột.',
@@ -398,23 +371,22 @@ const DAYS = {
   COMP:{title:'👑 Ngày thi – Hoa hậu Hữu nghị Việt – Nhật',short:'Ngày thi',kind:'info',info:[
     'Ăn sáng như mọi ngày, không thử món mới.',
     'Tuyệt đối không cắt nước, cắt muối, nhịn ăn hay xông hơi.',
-    'Khởi động nhẹ: Wall Slide, Chin Tuck, giữ thăng bằng 1 chân.',
-    'Thở sâu, vai thả lỏng, cằm song song sàn. Tự tin lên!']},
+    'Không tập tạ hôm nay. Chúc thi thật tốt!']},
   NONE:{title:'Ngoài lịch 33 ngày',short:'—',kind:'info',info:[
     'Ngày này không có trong lịch. Chọn một buổi ở trên nếu muốn tập bù.']},
 };
 
 const PLAN = {
-  '2026-12-16':'A','2026-12-17':'CW','2026-12-18':'B','2026-12-19':'CW','2026-12-20':'C',
-  '2026-12-21':'REST','2026-12-22':'A','2026-12-23':'CW','2026-12-24':'B','2026-12-25':'CW','2026-12-26':'C','2026-12-27':'CW',
-  '2026-12-28':'CW','2026-12-29':'A','2026-12-30':'CW','2026-12-31':'B','2027-01-01':'REST','2027-01-02':'C','2027-01-03':'CW',
-  '2027-01-04':'REST','2027-01-05':'A','2027-01-06':'CW','2027-01-07':'B','2027-01-08':'CW','2027-01-09':'C','2027-01-10':'REST',
-  '2027-01-11':'CW','2027-01-12':'L','2027-01-13':'MOB','2027-01-14':'ACT','2027-01-15':'SHOW','2027-01-16':'REST','2027-01-17':'COMP',
+  '2026-12-16':'A','2026-12-17':'REST','2026-12-18':'B','2026-12-19':'REST','2026-12-20':'C',
+  '2026-12-21':'REST','2026-12-22':'A','2026-12-23':'REST','2026-12-24':'B','2026-12-25':'REST','2026-12-26':'C','2026-12-27':'REST',
+  '2026-12-28':'REST','2026-12-29':'A','2026-12-30':'REST','2026-12-31':'B','2027-01-01':'REST','2027-01-02':'C','2027-01-03':'REST',
+  '2027-01-04':'REST','2027-01-05':'A','2027-01-06':'REST','2027-01-07':'B','2027-01-08':'REST','2027-01-09':'C','2027-01-10':'REST',
+  '2027-01-11':'REST','2027-01-12':'L','2027-01-13':'REST','2027-01-14':'ACT','2027-01-15':'REST','2027-01-16':'REST','2027-01-17':'COMP',
 };
 
 const CHECKPOINTS = {
   '2026-12-16':'Buổi đầu tiên: thử tạ nhẹ, ưu tiên học form. Ở các bài 1 bên, so sánh sức tay trái và tay phải rồi ghi vào ghi chú.',
-  '2026-12-29':'📏 Đo lại TANITA TRƯỚC khi tập (cùng khung giờ, chưa ăn no, chưa tắm). Kiểm tra sức mạnh và tư thế.',
+  '2026-12-29':'📏 Đo lại TANITA TRƯỚC khi tập (cùng khung giờ, chưa ăn no, chưa tắm). Kiểm tra sức mạnh.',
   '2027-01-10':'📋 Đánh giá cuối giai đoạn phát triển cùng PT.',
   '2027-01-16':'💬 Kiểm tra phục hồi và tinh thần. Ăn uống bình thường, ngủ sớm.',
 };
@@ -423,7 +395,7 @@ const PHASES = [
   {from:'2026-12-16',to:'2026-12-20',n:1,name:'Foundation – Xây nền',rir:'4–5',note:'Học kỹ thuật, xác định mức tạ. Mỗi bài 1–2 set, chưa cần đủ volume.'},
   {from:'2026-12-21',to:'2026-12-27',n:2,name:'Activation – Kích hoạt',rir:'3–4',note:'Tăng dần lên số set trong giáo án nếu phục hồi tốt.'},
   {from:'2026-12-28',to:'2027-01-03',n:3,name:'Development – Phát triển',rir:'2–3',note:'Đủ reps ở mọi set, đúng form → buổi sau tăng tạ nhẹ.'},
-  {from:'2027-01-04',to:'2027-01-10',n:4,name:'Stage Conditioning',rir:'2–3',note:'Duy trì mức tạ, tăng thời gian catwalk và posing.'},
+  {from:'2027-01-04',to:'2027-01-10',n:4,name:'Consolidation – Củng cố',rir:'2–3',note:'Duy trì mức tạ, giữ kỹ thuật ổn định.'},
   {from:'2027-01-11',to:'2027-01-16',n:5,name:'Taper – Giảm tải',rir:'4–5',note:'Giảm volume, phục hồi, tránh đau cơ trước ngày thi.'},
   {from:'2027-01-17',to:'2027-01-17',n:6,name:'Ngày thi',rir:'–',note:'Không tập tạ.'},
 ];
@@ -436,34 +408,12 @@ const WARMUP = [
 /* ===================== HÌNH ĐỘNG TỰ VẼ (bài không có ảnh) ===================== */
 const A = (vals, dur, kt) => `<animate attributeName="d" values="${vals}" dur="${dur}s" repeatCount="indefinite"${kt ? ` keyTimes="${kt}"` : ''}/>`;
 const ANIMS = {
-  wallslide:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><rect class="wall" x="36" y="2" width="88" height="114" rx="6" opacity=".5"/><g>
-    <circle class="head" cx="80" cy="20" r="9"/><path d="M80 30 L80 70"/><path d="M80 70 L72 112 M80 70 L88 112"/><path d="M72 36 L88 36"/>
-    <path class="hl" d="M72 36 L56 44 L58 26">${A('M72 36 L56 44 L58 26;M72 36 L62 20 L60 4;M72 36 L56 44 L58 26',3)}</path>
-    <path class="hl" d="M88 36 L104 44 L102 26">${A('M88 36 L104 44 L102 26;M88 36 L98 20 L100 4;M88 36 L104 44 L102 26',3)}</path></g></svg>`,
-  chintuck:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><g>
-    <path d="M80 44 L80 92 L76 118 M80 92 L86 118"/><path d="M80 50 L84 78"/>
-    <path class="hl" d="M80 44 L87 33">${A('M80 44 L87 33;M80 44 L80 33;M80 44 L80 33;M80 44 L87 33',3,'0;.35;.75;1')}</path>
-    <g><animateTransform attributeName="transform" type="translate" values="0 0;-7 0;-7 0;0 0" keyTimes="0;.35;.75;1" dur="3s" repeatCount="indefinite"/>
-      <circle class="head" cx="90" cy="24" r="10"/><path d="M100 23 L105 27 L99 28" style="stroke-width:2.5"/></g>
-    <path d="M122 24 L110 24 M114 20 L110 24 L114 28" style="stroke-width:2.5;stroke:var(--muted)"/></g></svg>`,
-  balance:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><path class="floor" d="M30 115 L130 115"/><g>
-    <animateTransform attributeName="transform" type="rotate" values="0 76 113;-2.5 76 113;0 76 113;2.5 76 113;0 76 113" dur="4s" repeatCount="indefinite"/>
-    <circle class="head" cx="80" cy="18" r="9"/><path d="M80 28 L80 68"/><path d="M80 68 L76 113"/><path d="M80 38 L58 54 M80 38 L102 54"/>
-    <path class="hl" d="M80 68 L86 92 L84 113">${A('M80 68 L86 92 L84 113;M80 68 L98 80 L92 100;M80 68 L98 80 L92 100;M80 68 L86 92 L84 113',4,'0;.25;.75;1')}</path></g></svg>`,
-  thoracic:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><path class="floor" d="M10 112 L150 112"/><g>
-    <circle class="head" cx="126" cy="50" r="9"/><path d="M46 62 L114 58"/><path d="M46 62 L48 110 L18 110"/><path d="M112 58 L112 110"/>
-    <path class="hl" d="M110 58 L100 82">${A('M110 58 L100 82;M110 58 L104 24;M110 58 L104 24;M110 58 L100 82',3.5,'0;.4;.6;1')}</path></g></svg>`,
   walk:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><path class="floor" d="M30 113 L130 113"/><g>
     <circle class="head" cx="80" cy="16" r="9"/><path d="M80 26 L80 66"/>
     <path d="M80 34 L72 54 L70 70">${A('M80 34 L72 54 L70 70;M80 34 L88 52 L96 64;M80 34 L72 54 L70 70',1.3)}</path>
     <path class="hl" d="M80 66 L90 88 L98 110">${A('M80 66 L90 88 L98 110;M80 66 L74 89 L64 110;M80 66 L90 88 L98 110',1.3)}</path>
     <path class="hl" d="M80 66 L74 89 L64 110">${A('M80 66 L74 89 L64 110;M80 66 L90 88 L98 110;M80 66 L74 89 L64 110',1.3)}</path>
     <path d="M80 34 L88 52 L96 64">${A('M80 34 L88 52 L96 64;M80 34 L72 54 L70 70;M80 34 L88 52 L96 64',1.3)}</path></g></svg>`,
-  pose:`<svg viewBox="0 0 160 120" class="stick" aria-hidden="true"><path class="floor" d="M40 115 L120 115"/><g>
-    <animateTransform attributeName="transform" type="rotate" values="0 80 114;-3 80 114;0 80 114" dur="3.2s" repeatCount="indefinite"/>
-    <circle class="head" cx="80" cy="18" r="9"/><path d="M80 28 L80 68"/><path d="M80 68 L74 114"/>
-    <path class="hl" d="M80 36 L64 50 L74 66"/><path d="M80 36 L92 56 L94 76"/>
-    <path class="hl" d="M80 68 L86 92 L80 114">${A('M80 68 L86 92 L80 114;M80 68 L84 92 L84 114;M80 68 L86 92 L80 114',3.2)}</path></g></svg>`,
 };
 
 /* ============================ BẢN ĐỒ NHÓM CƠ ============================ */
@@ -708,7 +658,7 @@ function renderDay(){
     <div><b>${esc(ph.name)}</b> · RIR mục tiêu <b>${esc(ph.rir)}</b></div><div class="small">${esc(ph.note)}</div></section>`;
   if (CHECKPOINTS[view.date]) h += `<div class="note">${esc(CHECKPOINTS[view.date])}</div>`;
 
-  const chips = [['', `Theo lịch${sched ? ' ('+DAYS[sched].short+')' : ''}`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ'], ['CW','Catwalk'], ['MOB','Mobility']];
+  const chips = [['', `Theo lịch${sched ? ' ('+DAYS[sched].short+')' : ''}`], ['A','Day A'], ['B','Day B'], ['C','Day C'], ['L','Nhẹ']];
   h += `<div class="chips" id="chips">${chips.map(([t,l]) => `<button data-type="${t}" class="${(view.type || '') === t ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
 
   h += `<div class="daytitle"><h2>${esc(day.title)}</h2>${session ? '<span class="progress" id="progress"></span>' : ''}</div>`;
@@ -774,7 +724,7 @@ function renderCal(){
     const ph = phaseOf(d);
     if (ph && ph !== lastPh) { h += `<div class="cal-phase">${ph.n <= 5 ? 'Giai đoạn '+ph.n+' · ' : ''}${esc(ph.name)}</div>`; lastPh = ph; }
     const type = PLAN[d], day = DAYS[type];
-    const ss = Object.values(S.sessions).filter(s => s.touched && s.date === d);
+    const ss = Object.values(S.sessions).filter(s => s.touched && s.date === d && DAYS[s.type]);
     const done = ss.reduce((a,s) => a + countDone(s), 0);
     const fin = ss.some(s => s.finishedAt);
     const extra = ss.filter(s => s.type !== type).map(s => DAYS[s.type] ? DAYS[s.type].short : s.type);
