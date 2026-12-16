@@ -103,12 +103,18 @@ details.warm summary{cursor:pointer;list-style:none;display:flex;align-items:cen
 details.warm[open] summary{border-bottom:1px solid var(--line)}
 details.warm > .checks,details.warm > .small{padding:0 16px}
 details.warm > .small{padding-bottom:14px}
-.checks label{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);min-height:48px}
-.checks label:last-child{border-bottom:none}
+.wrow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.wrow:last-child{border-bottom:none}
+.wrow label{flex:1;min-width:0;display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer}
+.wn{flex:1;min-width:0;font-weight:600}
+.wn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.wthumb{position:relative;flex:none;width:64px;height:64px;border:none;padding:0;border-radius:16px;overflow:hidden;background:#111}
+.wthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wthumb img.b{animation:swap 2.6s infinite}
+.wthumb::after{content:"⤢";position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;display:grid;place-items:center}
 .checks input{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;margin:0;display:grid;place-items:center;transition:all .15s}
 .checks input:checked{background:var(--ok);border-color:var(--ok)}
 .checks input:checked::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
-.checks .q{margin-left:auto;color:var(--muted);font-size:14px;white-space:nowrap}
 
 /* ---------- exercise list ---------- */
 .sechead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 4px}
@@ -465,6 +471,23 @@ const EX = {
   sideplank:{name:'Side Plank',jp:'サイドプランク',kind:'time',uni:true,rest:'i',start:'Bodyweight',yt:'side plank form',img:1,
     note:'Người mới có thể quỳ gối dưới chạm sàn.',m:{p:['obliques'],s:['glute_med','abs','delt_s']},
     cues:['Khuỷu ngay dưới vai, thân thẳng một đường','Đẩy hông lên, siết bụng và mông','Bên trái trước, ghi số giây mỗi bên']},
+  // ---- các động tác khởi động (không nằm trong Day A/B/C) ----
+  treadmill:{name:'Treadmill đi bộ',jp:'トレッドミル（ウォーキング）',kind:'task',rest:'p',start:'4–5 km/h',yt:'treadmill walking warm up',img:1,
+    m:{p:['quads','glutes'],s:['hamstrings','calves']},
+    cues:['Đi bộ tốc độ thoải mái 4–5 km/h, có thể để dốc nhẹ 1–3%','Đứng thẳng, vung tay tự nhiên, không bám tay vịn','Mục tiêu: người ấm lên, thở nhanh nhẹ nhưng vẫn nói chuyện được']},
+  catcow:{name:'Cat-Cow',jp:'キャット＆カウ',kind:'bw',rest:'p',start:'Bodyweight',yt:'cat cow stretch',img:1,
+    m:{p:['lowback','abs'],s:['midback']},
+    cues:['Quỳ bốn điểm, tay dưới vai, gối dưới hông','Thở ra: cong lưng lên, cằm hướng về ngực','Hít vào: võng lưng xuống, ngẩng đầu nhẹ. Làm chậm theo nhịp thở']},
+  thoracic:{name:'Thoracic Rotation',jp:'胸椎回旋',kind:'bw',uni:true,rest:'p',start:'Bodyweight',yt:'seated thoracic rotation',img:1,
+    note:'Ảnh minh họa tư thế ngồi trên ghế; cũng có thể làm ở tư thế quỳ bốn điểm.',
+    m:{p:['midback','obliques'],s:['lowback']},
+    cues:['Ngồi thẳng lưng, đan tay sau đầu, khuỷu tay mở rộng','Xoay phần ngực sang một bên thật chậm, hông giữ yên','Thở ra khi xoay, đổi bên, làm đủ số lần mỗi bên']},
+  glutebridge:{name:'Glute Bridge',jp:'グルートブリッジ',kind:'bw',rest:'p',start:'Bodyweight',yt:'glute bridge form',img:1,
+    m:{p:['glutes'],s:['hamstrings','abs']},
+    cues:['Nằm ngửa, co gối, gót chân gần mông','Đẩy gót xuống sàn, nâng hông lên, siết mông 1 giây','Không ưỡn thắt lưng, hạ xuống chậm']},
+  bwsquat:{name:'Bodyweight Squat',jp:'自重スクワット',kind:'bw',rest:'p',start:'Bodyweight',yt:'bodyweight squat form',img:1,
+    m:{p:['quads','glutes'],s:['hamstrings','abs']},
+    cues:['Chân rộng bằng vai, mũi chân hơi mở','Đẩy hông ra sau rồi ngồi xuống, gối đi theo hướng mũi chân','Lưng thẳng, đứng lên bằng cả bàn chân']},
 };
 const UNIT = {load:'reps',bw:'reps',time:'giây',task:'phút'};
 
@@ -497,9 +520,10 @@ const PHASES = [
   {from:'2027-01-04',to:'2027-01-17',n:4,name:'Consolidation – Củng cố',rir:'2–3',note:'Duy trì mức tạ, giữ kỹ thuật ổn định.'},
 ];
 
+// [id bài trong EX (để hiện ảnh + cách làm), tên, liều lượng]
 const WARMUP = [
-  ['Treadmill đi bộ','5 phút'],['Cat-Cow','10 reps'],['Thoracic Rotation','8 reps/bên'],
-  ['Glute Bridge','12 reps'],['Bodyweight Squat','10 reps'],['Dead Bug','8 reps/bên'],
+  ['treadmill','Treadmill đi bộ','5 phút'],['catcow','Cat-Cow','10 reps'],['thoracic','Thoracic Rotation','8 reps/bên'],
+  ['glutebridge','Glute Bridge','12 reps'],['bwsquat','Bodyweight Squat','10 reps'],['deadbug','Dead Bug','8 reps/bên'],
 ];
 
 /* ===================== HÌNH ĐỘNG TỰ VẼ (bài không có ảnh) ===================== */
@@ -803,8 +827,8 @@ function renderDay(){
       const w = session.warmup;
       const n = WARMUP.filter((_,i) => w[i]).length;
       h += `<details class="card warm"><summary><span class="wicon">🔥</span><span class="wt">Khởi động<small>${WARMUP.length} động tác · khoảng 8 phút</small></span><span class="count" id="warmCount">${n}/${WARMUP.length}</span></summary>
-        <div class="checks">${WARMUP.map(([nm,q],i) => `<label><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''}> ${esc(nm)}<span class="q">${esc(q)}</span></label>`).join('')}</div>
-        <div class="small muted">Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
+        <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}"><img src="img/${id}-0.jpg" alt="" loading="lazy" decoding="async"><img class="b" src="img/${id}-1.jpg" alt="" loading="lazy" decoding="async"></button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
+        <div class="small muted">Bấm vào ảnh để xem cách làm. Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
     }
     h += `<div class="sechead"><h3>Bài tập</h3><span>${exs.length} bài · bấm để xem chi tiết</span></div>`;
     h += exs.map(cardHTML).join('');
