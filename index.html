@@ -626,6 +626,7 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 /* ============================== TRẠNG THÁI ============================== */
 const view = {date: today(), type: null, tab: 'day'};
 let cur = null; // {key, type, day, session, exs}
+let seenDay = today(); // ngày "hôm nay" mà màn hình đang dựa vào
 const expanded = new Set(); // thẻ đã xong nhưng người dùng mở lại
 
 function exItems(day){
@@ -638,6 +639,9 @@ function plannedSets(ex, day, date){
 }
 function doneRows(s, exId){ return (s.sets[exId] || []).filter(r => r.done); }
 function countDone(s){ return Object.values(s.sets).reduce((a,rows) => a + rows.filter(r => r.done).length, 0); }
+const lastDoneAt = s => Math.max(0, ...Object.values(s.sets).flat().filter(r => r.done).map(r => r.doneAt || 0));
+// Giờ kết thúc: bấm Hoàn thành trễ hơn 30 phút sau set cuối thì tính theo set cuối
+const endTime = s => { const now = Date.now(), last = lastDoneAt(s); return last && now - last > 30*60e3 ? last : now; };
 function lastFor(exId, exceptKey){
   let best = null;
   for (const s of Object.values(S.sessions)) {
@@ -668,9 +672,19 @@ function ensureSession(key, type, day, date, exs){
 }
 function newRow(ex, last, i){
   const p = last ? last.rows[Math.min(i, last.rows.length-1)] : null;
-  const t = ex.target;
-  return {id:uid(), kg:p ? p.kg : '', v:p ? p.v : (ex.uni ? '' : t), l:p ? p.l : (ex.uni ? t : ''), r:p ? p.r : (ex.uni ? t : ''),
+  const t = ex.target, kg = p ? p.kg : '';
+  return {id:uid(), kg, kg0:kg, v:p ? p.v : (ex.uni ? '' : t), l:p ? p.l : (ex.uni ? t : ''), r:p ? p.r : (ex.uni ? t : ''),
           rir:'', done:false, doneAt:0, rest:''};
+}
+// Xong 1 set: các set sau còn trống, hoặc đang bằng số kg điền sẵn của set này, sẽ đổi theo số kg vừa tập.
+// Set có mức tạ khác (tăng dần, hoặc tự gõ) thì giữ nguyên. kg0 = số kg điền sẵn ban đầu.
+function carryKg(ex, i){
+  if (ex.kind !== 'load') return;
+  const rows = cur.session.sets[ex.id], row = rows[i], was = String(row.kg0 ?? '');
+  for (const r of rows.slice(i + 1)) {
+    if (!r.done && (String(r.kg ?? '') === '' || String(r.kg) === was)) r.kg = r.kg0 = row.kg;
+  }
+  row.kg0 = row.kg;
 }
 function touch(){ if (cur) cur.session.touched = true; }
 
@@ -897,6 +911,20 @@ function showTab(tab){
   else renderDay();
 }
 function goDate(d, type){ view.date = d; view.type = type || null; expanded.clear(); showTab('day'); window.scrollTo(0,0); }
+// App mở sẵn qua ngày mới: chuyển màn hình "hôm nay" sang ngày mới, trừ khi đang tập dở hoặc đang xem ngày khác
+function rollDay(){
+  const t = today();
+  if (t === seenDay) return;
+  if (view.date === seenDay) {
+    const s = cur.session;
+    if (s.startedAt && !s.finishedAt && Date.now() - Math.max(s.startedAt, lastDoneAt(s)) < 3*36e5) return; // tập qua nửa đêm
+    if (F.open) closeFocus();
+    closeRest(true);
+    view.date = t; view.type = null; expanded.clear();
+    showTab(view.tab);
+  }
+  seenDay = t;
+}
 
 /* ============================== PHÓNG TO ============================== */
 function openZoom(exId){
@@ -917,8 +945,7 @@ const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 $('#dayView').addEventListener('input', e => {
   const f = e.target.dataset.f;
   if (e.target.id === 'note') {
-    cur.session.note = e.target.value; touch(); saveSoon();
-    if (cur.session.finishedAt) enqueueSession(cur.session);
+    cur.session.note = e.target.value; touch(); enqueueSession(cur.session);
     return;
   }
   if (!f) return;
@@ -936,6 +963,7 @@ $('#dayView').addEventListener('change', e => {
   if (e.target.dataset.warm === undefined) return;
   cur.session.warmup[Number(e.target.dataset.warm)] = e.target.checked;
   touch(); save(); haptic();
+  if (cur.session.startedAt) enqueueSession(cur.session);
   $('#warmCount').textContent = `${WARMUP.filter((_,i) => cur.session.warmup[i]).length}/${WARMUP.length}`;
 });
 
@@ -998,7 +1026,12 @@ function toggleSet(ex, i){
     row.done = false; row.rest = '';
     touch(); save();
     enqueueSet(s, ex, row, i, true);
+    enqueueSession(s);
   }
+  s.sets[ex.id].forEach((r, k) => { // hiện số kg vừa chép sang các set chưa làm
+    const inp = !r.done && cardEl(ex.id).querySelector(`.set[data-i="${k}"] [data-f="kg"]`);
+    if (inp) inp.value = r.kg;
+  });
   updateRow(ex, i); updateCard(ex); updateProgress();
   if (row.done && isComplete(ex.id)) {
     // xong bài: thu gọn thẻ và cuộn tới bài tiếp theo
@@ -1014,11 +1047,11 @@ function toggleSet(ex, i){
 function markDone(ex, i){
   const s = cur.session, row = s.sets[ex.id][i], now = Date.now();
   row.done = true; row.doneAt = now; row.rest = consumeRest(now, s.key);
-  const first = !s.startedAt;
-  if (first) s.startedAt = now;
+  if (!s.startedAt) s.startedAt = now;
+  carryKg(ex, i);
   touch(); save(); haptic();
   enqueueSet(s, ex, row, i);
-  if (first) enqueueSession(s);
+  enqueueSession(s); // PT luôn thấy đúng số set, kể cả khi học viên quên bấm Hoàn thành
   keepAwake();
 }
 function nextLabel(ex){
@@ -1034,7 +1067,7 @@ function finishSession(note){
   s.note = note ?? $('#note').value;
   if (!s.finishedAt) {
     if (!countDone(s) && !confirm('Chưa có set nào được đánh dấu xong. Vẫn hoàn thành buổi?')) return;
-    s.finishedAt = Date.now();
+    s.finishedAt = endTime(s);
     if (!s.startedAt) s.startedAt = s.finishedAt;
     closeRest(true); releaseAwake(); haptic();
   }
@@ -1143,7 +1176,7 @@ function focusRestHTML(pos){
 }
 function focusDoneHTML(){
   const s = cur.session, left = cur.exs.filter(e => !isComplete(e.id));
-  const mins = s.startedAt ? Math.max(1, Math.round(((s.finishedAt || Date.now()) - s.startedAt)/60000)) : 0;
+  const mins = s.startedAt ? Math.max(1, Math.round(((s.finishedAt || endTime(s)) - s.startedAt)/60000)) : 0;
   let h = `<div class="fdone"><div class="medal">${left.length ? '💪' : '🏆'}</div><h2>${left.length ? 'Đã đi hết danh sách bài' : 'Xong tất cả các set!'}</h2>
     <div class="muted">${left.length ? 'Còn vài bài bị bỏ qua.' : 'Buổi tập tuyệt vời, nghỉ ngơi và ăn đủ nhé!'}</div></div>
     <div class="statgrid"><div><b>${countDone(s)}</b><small>set</small></div><div><b>${mins || '–'}</b><small>phút</small></div><div><b>${cur.exs.length - left.length}/${cur.exs.length}</b><small>bài</small></div></div>`;
@@ -1196,7 +1229,7 @@ $('#focus').addEventListener('click', e => {
     const {row} = focusRow(); if (!row) return;
     const k = st.dataset.k, inp = st.parentNode.querySelector('input');
     const v0 = parseFloat(String(row[k] ?? '').replace(',', '.')) || 0;
-    row[k] = String(Math.max(0, Math.round((v0 + Number(st.dataset.step)) * 10) / 10));
+    row[k] = String(Math.max(0, Math.round((v0 + Number(st.dataset.step)) * 100) / 100));
     inp.value = row[k]; touch(); saveSoon(); haptic(); return;
   }
   const rb = e.target.closest('[data-rir]');
@@ -1218,8 +1251,7 @@ $('#focus').addEventListener('click', e => {
 });
 $('#focus').addEventListener('input', e => {
   if (e.target.id === 'fNote') {
-    cur.session.note = e.target.value; touch(); saveSoon();
-    if (cur.session.finishedAt) enqueueSession(cur.session);
+    cur.session.note = e.target.value; touch(); enqueueSession(cur.session);
     return;
   }
   const k = e.target.dataset.f; if (!k) return;
@@ -1399,7 +1431,8 @@ async function keepAwake(){
 function releaseAwake(){ try { if (wakeLock) wakeLock.release(); } catch(e) {} wakeLock = null; }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { save(); return; }
+  if (document.hidden) { save(); flush(); return; } // gửi ngay, không chờ lần mở app sau
+  rollDay();
   tickRest();
   if (cur && cur.session && cur.session.startedAt && !cur.session.finishedAt) keepAwake();
   renderHeader();
@@ -1425,7 +1458,8 @@ function enqueueSet(s, ex, row, i, del){
 }
 function enqueueSession(s){
   const day = DAYS[s.type];
-  const w = day && day.warmup ? `${WARMUP.filter((_,i) => s.warmup[i]).length}/${WARMUP.length}` : '';
+  // có chữ "động tác" để Google Sheet không hiểu "4/6" là ngày 6 tháng 4
+  const w = day && day.warmup ? `${WARMUP.filter((_,i) => s.warmup[i]).length}/${WARMUP.length} động tác` : '';
   enqueue({
     t:'session', key:s.key, date:s.date, day:day ? day.title : s.type,
     start: s.startedAt ? stamp(s.startedAt) : '', end: s.finishedAt ? stamp(s.finishedAt) : '',
@@ -1435,6 +1469,14 @@ function enqueueSession(s){
 }
 let syncing = false, syncErr = '', flushT = null;
 const flushSoon = () => { clearTimeout(flushT); flushT = setTimeout(flush, 1200); };
+const NET_TIMEOUT = 30000; // quá 30 giây không trả lời thì bỏ, để lần sau còn gửi/tải được
+async function fetchJson(url, opts){
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), NET_TIMEOUT);
+  try { return await (await fetch(url, {...opts, signal: ac.signal})).json(); }
+  catch(e) { throw ac.signal.aborted ? new Error('Google Sheet phản hồi quá lâu') : e; }
+  finally { clearTimeout(t); }
+}
 async function flush(){
   const url = SHEET_URL;
   if (!url || syncing || !S.queue.length) return syncStatus();
@@ -1442,8 +1484,9 @@ async function flush(){
   syncing = true; syncStatus();
   const batch = S.queue.slice(0, 40);
   try {
-    const res = await fetch(url, {method:'POST', body: JSON.stringify({items: batch.map(({_k, ...x}) => x)})});
-    const j = await res.json();
+    const body = JSON.stringify({items: batch.map(({_k, ...x}) => x)});
+    // app vừa bị ẩn: keepalive để trình duyệt gửi nốt (giới hạn 64 KB)
+    const j = await fetchJson(url, {method:'POST', body, keepalive: document.hidden && body.length < 20000});
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
     const sent = new Set(batch);
     S.queue = S.queue.filter(q => !sent.has(q));
@@ -1453,7 +1496,7 @@ async function flush(){
   if (!syncErr && S.queue.length) flush();
 }
 
-setInterval(flush, 30000);
+setInterval(() => { if (!document.hidden && !isEditing()) rollDay(); flush(); }, 30000);
 window.addEventListener('online', () => { flush(); pull(true); });
 function syncStatus(){
   const n = S.queue.length, b = $('#syncBanner');
@@ -1477,6 +1520,11 @@ const parseStamp = s => {
   const m = /^(\d{4})-(\d\d)-(\d\d)(?:[ T](\d\d):(\d\d)(?::(\d\d))?)?/.exec(normStamp(s));
   return m ? new Date(+m[1], m[2]-1, +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0)).getTime() : 0;
 };
+// "4/6 động tác" → 4. Dòng cũ đã bị Sheet đổi thành ngày (4/6 → 2026-04-06): lấy lại từ tháng/ngày
+const parseWarm = v => {
+  const s = normStamp(v), d = /^\d{4}-(\d\d)-(\d\d)/.exec(s), m = /^(\d+)\//.exec(s);
+  return d ? (+d[2] === WARMUP.length ? +d[1] : 0) : m ? +m[1] : 0;
+};
 const isEditing = () => { const a = document.activeElement; return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName); };
 let pulling = false, lastPull = 0;
 async function pull(force){
@@ -1485,8 +1533,7 @@ async function pull(force){
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPull = Date.now();
   try {
-    const res = await fetch(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
-    const j = await res.json();
+    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
     if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
@@ -1534,11 +1581,11 @@ function mergeRemote(j){
     const key = String(r[9] ?? ''), m = /^(\d{4}-\d\d-\d\d)_([A-Z]+)$/.exec(key);
     if (!m || !DAYS[m[2]] || pendingSes.has(key) || key === busyKey) continue;
     const s = getS(m[1], m[2]);
-    const st = parseStamp(r[2]), en = parseStamp(r[3]), note = String(r[7] ?? ''), w = /^(\d+)\//.exec(String(r[6] ?? ''));
+    const st = parseStamp(r[2]), en = parseStamp(r[3]), note = String(r[7] ?? ''), w = parseWarm(r[6]);
     if (st && !s.startedAt) { s.startedAt = st; s.touched = changed = true; }
     if (en && !s.finishedAt) { s.finishedAt = en; s.touched = changed = true; }
     if (note && !s.note) { s.note = note; s.touched = changed = true; }
-    if (w && +w[1] > 0 && !(s.warmup || []).some(Boolean)) { s.warmup = WARMUP.map((_, i) => i < +w[1]); s.touched = changed = true; }
+    if (w > 0 && !(s.warmup || []).some(Boolean)) { s.warmup = WARMUP.map((_, i) => i < w); s.touched = changed = true; }
   }
   return changed;
 }
