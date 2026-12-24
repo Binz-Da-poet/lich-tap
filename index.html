@@ -60,6 +60,22 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 main{animation:rise .3s ease-out}
 .card{background:var(--card);border:none;box-shadow:var(--shadow);border-radius:var(--r);padding:16px;margin:12px 0}
 .banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px}
+.ptrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.pt h3{margin-bottom:10px}
+.pt .note{margin:0 0 10px}
+.ptd{flex:none;width:76px;font-size:14px;font-weight:700;color:var(--muted)}
+.ptrow.now .ptd{color:var(--acc)}
+.ptt{flex:1;min-width:0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.ptt b{display:block;font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.ptt .st{display:block;font-weight:600;color:var(--warn)}
+.ptt .st.ok{color:var(--ok)}
+.pt button{flex:none;border:none;border-radius:12px;background:var(--fill);font-size:14px;font-weight:700;min-height:44px;padding:0 14px}
+.pt button[data-more]{width:100%;background:none;color:var(--muted)}
+.asklbl{display:block;font-size:14px;font-weight:700;margin-top:12px}
+.asklbl input{display:block;width:100%;height:52px;margin-top:6px;border:none;border-radius:14px;background:var(--fill);font-size:20px;font-weight:700;padding:0 14px;color-scheme:light dark}
+.asklbl textarea{margin-top:6px;font-weight:400}
+#askErr{color:var(--acc);font-weight:600;margin:10px 0 0}
+#askErr:empty{display:none}
 .note{background:var(--warn-soft);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:14px}
 
 /* ---------- hero ---------- */
@@ -388,6 +404,14 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-he
 
 <dialog id="zoom"><div id="zoomBody"></div></dialog>
 
+<dialog id="ask"><form id="askForm">
+  <div class="zhead"><div><h3>Đề xuất giờ khác</h3><div class="muted small" id="askFor"></div></div><button type="button" class="iconbtn" id="askClose" aria-label="Đóng">✕</button></div>
+  <label class="asklbl">Giờ bạn muốn tập<input type="time" id="askTime"></label>
+  <label class="asklbl">Lời nhắn cho PT (không bắt buộc)<textarea id="askMsg" maxlength="300" placeholder="Ví dụ: sáng em bận, chiều được không ạ?"></textarea></label>
+  <p class="small" id="askErr" role="alert"></p>
+  <button class="primary" type="submit">Gửi cho PT</button>
+</form></dialog>
+
 <script>
 // Link Web App của Google Apps Script nhận log (Sheet "Log tập – Hoa hậu")
 const SHEET_URL ='https://script.google.com/macros/s/AKfycbwszkRSK0XAMYU7ArHU__8kU0djGGv8Lx0Gxox4KDfKwz089ZnC5h_-iw3RgoKNiavb/exec';
@@ -614,10 +638,10 @@ const S = (() => {
   let j = null;
   try { j = JSON.parse(localStorage.getItem(STORE)); } catch(e) {}
   j = j && j.sessions ? j : {sessions:{}, queue:[]};
-  return {sessions:j.sessions, queue:j.queue || []};
+  return {sessions:j.sessions, queue:j.queue || [], pt:j.pt || []}; // pt: lịch đi tập của PT, tải từ Sheet
 })();
 function save(){
-  const out = {queue:S.queue, sessions:{}};
+  const out = {queue:S.queue, pt:S.pt, sessions:{}};
   for (const [k,s] of Object.entries(S.sessions)) if (s.touched) out.sessions[k] = s;
   try { localStorage.setItem(STORE, JSON.stringify(out)); } catch(e) { alert('Không lưu được dữ liệu trên máy: '+e.message); }
 }
@@ -827,7 +851,7 @@ function renderDay(){
   if (session) h += `<div class="stats"><span><b>${exs.length}</b> bài</span><span><b>${exs.reduce((a,e) => a + session.sets[e.id].length, 0)}</b> set</span><span>~<b>${estMinutes(exs, session)}</b> phút</span>${ph ? `<span>RIR <b>${esc(ph.rir)}</b></span>` : ''}</div>`;
   if (isSug) h += whyLine(sug);
   if (session) h += `<button class="hero-btn" id="startBtn">${esc(startLabel(session))}</button>`;
-  h += '</section>';
+  h += '</section><section class="card pt" id="ptCard" hidden></section>';
 
   if (ph) h += `<div class="strip">Giai đoạn ${ph.n} · <b>${esc(ph.name)}</b> — ${esc(ph.note)}</div>`;
   if (day.note) h += `<div class="strip">${esc(day.note)}</div>`;
@@ -854,7 +878,81 @@ function renderDay(){
   $('#dayView').innerHTML = h;
   $('#note').value = session.note || '';
   exs.forEach(ex => updateCard(ex, true));
-  updateProgress(); updateFinish(); syncRestBar();
+  updateProgress(); updateFinish(); syncRestBar(); renderPt();
+}
+
+/* ===================== LỊCH ĐI TẬP CỦA PT ===================== */
+// PT nhập ở tab "Lịch PT" trên Sheet. Một buổi được nhận diện bằng ngày + giờ bắt đầu.
+const HHMM = /^\d\d:\d\d$/;
+const ptKey = x => x.date + ' ' + x.from;
+const toMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+const fromMin = m => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
+const cleanPt = list => list.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date) && HHMM.test(x.from)).map(x => ({date:x.date, from:x.from,
+  to:HHMM.test(x.to) ? x.to : '', note:String(x.note ?? ''), ask:HHMM.test(x.ask) ? x.ask : '', msg:String(x.msg ?? ''), reply:String(x.reply ?? '')}));
+let ptAll = false, ptNote = '', ptRev = 0; // ptRev tăng khi vừa gửi đề xuất, để bản tải về cũ hơn không ghi đè
+// Giờ thực tế (đã tính câu trả lời của PT) và dòng trạng thái
+function ptView(x){
+  const q = S.queue.find(q => q.t === 'ask' && ptKey(q) === ptKey(x));
+  const ok = !q && !!x.ask && x.reply.startsWith('Đồng');
+  const start = ok ? x.ask : x.from;
+  const end = ok && x.to ? fromMin(toMin(x.ask) + (toMin(x.to) - toMin(x.from) + 1440) % 1440) : x.to; // giữ nguyên thời lượng
+  let st = '';
+  if (q) st = `Bạn đề xuất ${q.time} · đang gửi…`;
+  else if (x.ask && x.ask !== x.from) st = ok ? `✓ PT đồng ý đổi giờ (trước là ${x.from})` : x.reply ? `PT không đổi được sang ${x.ask}` : `Bạn đề xuất ${x.ask} · chờ PT trả lời`;
+  return {x, start, end, st, ok};
+}
+function ptUpcoming(){
+  const t = today(), now = hm(Date.now());
+  return S.pt.map(ptView).filter(({x, start, end}) => x.date > t || (x.date === t && (!end || end <= start || end > now)))
+    .sort((a, b) => (a.x.date + a.start).localeCompare(b.x.date + b.start));
+}
+const ptDay = d => d === today() ? 'Hôm nay' : d === addDays(today(), 1) ? 'Ngày mai' : WD[parseD(d).getDay()] + ' ' + dm(d);
+const ptTime = v => v.end ? v.start + '–' + v.end : 'từ ' + v.start;
+function renderPt(){
+  const el = $('#ptCard'); if (!el) return;
+  const list = view.date < today() ? [] : ptUpcoming(), more = ptAll ? 0 : Math.max(0, list.length - 3);
+  el.hidden = view.date < today() || (!list.length && !ptNote);
+  el.innerHTML = `<h3>📅 PT đi tập</h3>${ptNote ? `<div class="note">${esc(ptNote)}</div>` : ''}`
+    + list.slice(0, more ? 3 : undefined).map(v => `<div class="ptrow${v.x.date === today() ? ' now' : ''}"><span class="ptd">${ptDay(v.x.date)}</span>
+      <span class="ptt"><b>${ptTime(v)}</b>${esc(v.x.note)}${v.st ? `<span class="st${v.ok ? ' ok' : ''}">${esc(v.st)}</span>` : ''}</span>
+      <button data-ask="${ptKey(v.x)}" aria-label="Đề xuất giờ khác cho buổi ${ptDay(v.x.date)} ${ptTime(v)}">Đổi giờ</button></div>`).join('')
+    + (more ? `<button data-more>Xem thêm ${more} buổi</button>` : '');
+}
+let askKey = '';
+const ptByKey = k => S.pt.find(x => ptKey(x) === k);
+function openAsk(k){
+  const x = ptByKey(k); if (!x) return;
+  const v = ptView(x);
+  askKey = k;
+  $('#askFor').textContent = `Lịch của PT: ${ptDay(x.date)} ${ptTime(v)}`;
+  $('#askTime').value = v.start; $('#askMsg').value = ''; $('#askErr').textContent = '';
+  $('#ask').showModal();
+}
+$('#askForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const x = ptByKey(askKey), time = $('#askTime').value.slice(0, 5), msg = $('#askMsg').value.trim();
+  if (!x) { ptNote = 'Lịch PT vừa đổi, bạn xem lại giờ mới nhé.'; $('#ask').close(); renderPt(); return; }
+  const err = !HHMM.test(time) ? 'Bạn chọn giờ nhé.'
+    : time === ptView(x).start ? 'Bạn chọn giờ khác với giờ hiện tại nhé.'
+    : time === x.from ? 'Muốn quay lại giờ cũ thì bạn nhắn trực tiếp cho PT nhé.'
+    : time === x.ask && msg === x.msg ? 'Bạn đã gửi đề xuất này rồi.' : '';
+  $('#askErr').textContent = err;
+  if (err) { shake($('#askErr')); return; }
+  ptNote = '';
+  enqueue({t:'ask', date:x.date, from:x.from, time, msg}, 'ask:' + askKey);
+  $('#ask').close(); haptic(); renderPt();
+});
+$('#ask').addEventListener('click', e => { if (e.target.id === 'askClose' || e.target === $('#ask')) $('#ask').close(); });
+// Sau khi Sheet nhận: cập nhật ngay trên máy. missed = đề xuất cho buổi PT vừa đổi.
+function ptSent(batch, missed){
+  const asks = batch.filter(q => q.t === 'ask'); if (!asks.length) return;
+  for (const q of asks) {
+    if (missed.includes(ptKey(q))) { ptNote = `Lịch PT vừa đổi nên đề xuất ${q.time} chưa gửi được. Bạn xem lại giờ mới nhé.`; continue; }
+    const x = ptByKey(ptKey(q)); if (x) Object.assign(x, {ask:q.time, msg:q.msg, reply:''});
+    ptRev++;
+  }
+  renderPt();
+  if (missed.length) pull(true);
 }
 
 function cardEl(exId){ return document.querySelector(`.ex[data-ex="${exId}"]`); }
@@ -987,6 +1085,9 @@ $('#dayView').addEventListener('click', e => {
   const chip = e.target.closest('#chips button');
   if (chip) { view.type = chip.dataset.type || null; expanded.clear(); renderDay(); return; }
   if (e.target.id === 'finishBtn') { finishSession(); return; }
+  const pt = e.target.closest('[data-ask]');
+  if (pt) { openAsk(pt.dataset.ask); return; }
+  if (e.target.closest('[data-more]')) { ptAll = true; renderPt(); return; }
   if (e.target.id === 'startBtn') { openFocus(); return; }
   const zoom = e.target.closest('[data-zoom]');
   if (zoom) { openZoom(zoom.dataset.zoom); return; }
@@ -1506,6 +1607,7 @@ async function flush(){
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
     const sent = new Set(batch);
     S.queue = S.queue.filter(q => !sent.has(q));
+    ptSent(batch, j.missed || []);
     syncErr = ''; save();
   } catch(e) { syncErr = e.message || 'Lỗi mạng'; }
   syncing = false; syncStatus();
@@ -1553,8 +1655,10 @@ async function pull(force){
   if (!url || pulling || !navigator.onLine) return;
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPull = Date.now();
+  const rev = ptRev;
   try {
     const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
+    if (j && j.ok && Array.isArray(j.pt) && rev === ptRev) { S.pt = cleanPt(j.pt); save(); renderPt(); }
     if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
