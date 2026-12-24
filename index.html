@@ -60,11 +60,6 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 main{animation:rise .3s ease-out}
 .card{background:var(--card);border:none;box-shadow:var(--shadow);border-radius:var(--r);padding:16px;margin:12px 0}
 .banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px}
-.banner.key{flex-wrap:wrap}
-.banner.key label,.banner.key div{flex:1 0 100%}
-.banner.key div:empty{display:none}
-.banner.key input{flex:1;min-width:0;height:44px;border:none;border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
-.banner.key button{flex:none;height:44px;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px}
 .note{background:var(--warn-soft);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:14px}
 
 /* ---------- hero ---------- */
@@ -364,11 +359,6 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-he
 
 <div class="wrap">
   <div id="syncBanner" class="banner" hidden></div>
-  <form id="keyBanner" class="banner key" hidden>
-    <label for="keyIn">🔒 Nhập mã PT đưa để gửi và tải kết quả. Kết quả vẫn được lưu trên máy.</label>
-    <input id="keyIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Lưu</button>
-    <div id="keyMsg" role="alert"></div>
-  </form>
   <main id="dayView"></main>
   <main id="calView" hidden></main>
   <footer>Dừng tập nếu đau bất thường, chóng mặt, tê hoặc yếu tay.<br>Hằng ngày: ~1.800 kcal · 85 g protein · 1.5–2 L nước · ngủ 7–9 giờ.<br>iPhone: tắt chế độ im lặng để nghe tiếng bíp hết giờ nghỉ.<br>Ảnh minh họa: free-exercise-db (public domain).</footer>
@@ -1494,21 +1484,6 @@ function enqueueSession(s){
   }, 'session:'+s.key);
 }
 let syncing = false, syncErr = '', flushT = null;
-// Mã của PT: chỉ cần khi PT đặt KEY trong Apps Script. Nhập 1 lần trên mỗi máy.
-const KEY_STORE = 'hh-key';
-let pinKey = '', needKey = false;
-try { pinKey = localStorage.getItem(KEY_STORE) || ''; } catch(e) {}
-function setNeedKey(on){
-  needKey = on; $('#keyBanner').hidden = !on;
-  $('#keyMsg').textContent = on && pinKey ? 'Mã chưa đúng, bạn nhập lại nhé.' : '';
-}
-$('#keyBanner').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = $('#keyIn').value.trim(); if (!v) return;
-  pinKey = v; try { localStorage.setItem(KEY_STORE, v); } catch(_) {}
-  $('#keyIn').blur(); $('#keyMsg').textContent = 'Đã lưu mã, đang chờ kiểm tra…';
-  flush(); pull(true);
-});
 const flushSoon = () => { clearTimeout(flushT); flushT = setTimeout(flush, 1200); };
 const NET_TIMEOUT = 30000; // quá 30 giây không trả lời thì bỏ, để lần sau còn gửi/tải được
 async function fetchJson(url, opts){
@@ -1523,18 +1498,16 @@ async function flush(){
   if (!url || syncing || !S.queue.length) return syncStatus();
   if (!navigator.onLine) { syncErr = 'Không có mạng'; return syncStatus(); }
   syncing = true; syncStatus();
-  const batch = S.queue.slice(0, 40), key = pinKey; // key !== pinKey ở dưới: học viên vừa nhập mã mới trong lúc đang gửi
+  const batch = S.queue.slice(0, 40);
   try {
-    const body = JSON.stringify({key: key || undefined, items: batch.map(({_k, ...x}) => x)});
+    const body = JSON.stringify({items: batch.map(({_k, ...x}) => x)});
     // app vừa bị ẩn: keepalive để trình duyệt gửi nốt (giới hạn 64 KB)
     const j = await fetchJson(url, {method:'POST', body, keepalive: document.hidden && body.length < 20000});
-    if (j.error === 'KEY' && key === pinKey) setNeedKey(true);
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
-    setNeedKey(false);
     const sent = new Set(batch);
     S.queue = S.queue.filter(q => !sent.has(q));
     syncErr = ''; save();
-  } catch(e) { syncErr = key !== pinKey ? '' : e.message || 'Lỗi mạng'; } // vừa đổi mã: gửi lại ngay bên dưới
+  } catch(e) { syncErr = e.message || 'Lỗi mạng'; }
   syncing = false; syncStatus();
   if (!syncErr && S.queue.length) flush();
 }
@@ -1543,7 +1516,7 @@ setInterval(() => { if (!document.hidden && !isEditing()) rollDay(); flush(); },
 window.addEventListener('online', () => { flush(); pull(true); });
 function syncStatus(){
   const n = S.queue.length, b = $('#syncBanner');
-  const show = n > 0 && !!syncErr && !needKey;
+  const show = n > 0 && !!syncErr;
   b.hidden = !show;
   if (show) b.textContent = `⏳ ${n} mục chưa gửi được lên Google Sheet (${syncErr}). App sẽ tự gửi lại khi có mạng.`;
 }
@@ -1580,14 +1553,11 @@ async function pull(force){
   if (!url || pulling || !navigator.onLine) return;
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPull = Date.now();
-  const key = pinKey;
   try {
-    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1' + (key ? '&key=' + encodeURIComponent(key) : ''), {cache:'no-store'});
-    if (j && key === pinKey && (j.ok || j.error === 'KEY')) setNeedKey(!j.ok);
+    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
     if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
-  if (key !== pinKey) pull(true); // vừa đổi mã trong lúc đang tải: tải lại bằng mã mới
 }
 function mergeRemote(j){
   let changed = false;
