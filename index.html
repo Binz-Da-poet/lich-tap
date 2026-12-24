@@ -654,12 +654,12 @@ const lastDoneAt = s => Math.max(0, ...Object.values(s.sets).flat().filter(r => 
 const endTime = s => { const now = Date.now(), last = lastDoneAt(s); return last && now - last > 30*60e3 ? last : now; };
 const isLight = type => !!(DAYS[type] && DAYS[type].light);
 // Lần tập gần nhất của bài. Buổi thường so với buổi thường, buổi Nhẹ so với buổi Nhẹ (để tạ nhẹ không kéo mức tạ xuống);
-// chưa có buổi cùng loại thì lấy tạm buổi loại kia.
+// chưa có buổi cùng loại thì lấy tạm buổi loại kia. Xem lại buổi cũ thì chỉ tính các buổi trước đó.
 function lastFor(exId, exceptKey){
-  const light = isLight(String(exceptKey).split('_')[1]);
+  const [date, type] = exceptKey.split('_'), light = isLight(type);
   let best = null;
   for (const s of Object.values(S.sessions)) {
-    if (!s.touched || s.key === exceptKey) continue;
+    if (!s.touched || s.key === exceptKey || s.date > date) continue;
     const rows = doneRows(s, exId);
     if (!rows.length) continue;
     const t = Math.max(...rows.map(r => r.doneAt || 0)), same = isLight(s.type) === light;
@@ -957,6 +957,11 @@ $('#zoom').addEventListener('click', e => { if (e.target.id === 'zoomClose' || e
 let saveT = null;
 const saveSoon = () => { clearTimeout(saveT); saveT = setTimeout(save, 400); };
 
+const numText = el => el.value.replace(',', '.').trim();
+function rowAt(el){ // ô nhập trong danh sách → bài, thứ tự set, dữ liệu set
+  const ex = cur.exs.find(x => x.id === el.closest('.ex').dataset.ex), i = Number(el.closest('.set').dataset.i);
+  return {ex, i, row: cur.session.sets[ex.id][i]};
+}
 $('#dayView').addEventListener('input', e => {
   const f = e.target.dataset.f;
   if (e.target.id === 'note') {
@@ -964,10 +969,10 @@ $('#dayView').addEventListener('input', e => {
     return;
   }
   if (!f) return;
-  const card = e.target.closest('.ex'), setEl = e.target.closest('.set');
-  const ex = cur.exs.find(x => x.id === card.dataset.ex), i = Number(setEl.dataset.i);
-  const row = cur.session.sets[ex.id][i];
-  row[f] = e.target.value.replace(',', '.').trim();
+  const {ex, i, row} = rowAt(e.target), v = numText(e.target);
+  // set đã xong: ô trống hoặc gõ sai thì giữ số cũ, không gửi lên Sheet
+  if (row.done && !(f === 'rir' ? v !== '' : isValidNum(v, false))) return;
+  row[f] = v;
   touch(); saveSoon();
   if (row.done) enqueueSet(cur.session, ex, row, i);
 });
@@ -975,6 +980,12 @@ $('#dayView').addEventListener('input', e => {
 $('#dayView').addEventListener('focusin', e => { if (e.target.matches('.f input')) setTimeout(() => { try { e.target.select(); } catch(_){} }, 0); });
 
 $('#dayView').addEventListener('change', e => {
+  const f = e.target.dataset.f;
+  if (f) { // rời ô của set đã xong mà số không hợp lệ: hiện lại số cũ
+    const {row} = rowAt(e.target), old = String(row[f] ?? '');
+    if (row.done && numText(e.target) !== old) { e.target.value = old; shake(e.target.closest('.set')); }
+    return;
+  }
   if (e.target.dataset.warm === undefined) return;
   cur.session.warmup[Number(e.target.dataset.warm)] = e.target.checked;
   touch(); save(); haptic();
@@ -1512,18 +1523,18 @@ async function flush(){
   if (!url || syncing || !S.queue.length) return syncStatus();
   if (!navigator.onLine) { syncErr = 'Không có mạng'; return syncStatus(); }
   syncing = true; syncStatus();
-  const batch = S.queue.slice(0, 40);
+  const batch = S.queue.slice(0, 40), key = pinKey; // key !== pinKey ở dưới: học viên vừa nhập mã mới trong lúc đang gửi
   try {
-    const body = JSON.stringify({key: pinKey || undefined, items: batch.map(({_k, ...x}) => x)});
+    const body = JSON.stringify({key: key || undefined, items: batch.map(({_k, ...x}) => x)});
     // app vừa bị ẩn: keepalive để trình duyệt gửi nốt (giới hạn 64 KB)
     const j = await fetchJson(url, {method:'POST', body, keepalive: document.hidden && body.length < 20000});
-    if (j.error === 'KEY') setNeedKey(true);
+    if (j.error === 'KEY' && key === pinKey) setNeedKey(true);
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
     setNeedKey(false);
     const sent = new Set(batch);
     S.queue = S.queue.filter(q => !sent.has(q));
     syncErr = ''; save();
-  } catch(e) { syncErr = e.message || 'Lỗi mạng'; }
+  } catch(e) { syncErr = key !== pinKey ? '' : e.message || 'Lỗi mạng'; } // vừa đổi mã: gửi lại ngay bên dưới
   syncing = false; syncStatus();
   if (!syncErr && S.queue.length) flush();
 }
@@ -1569,12 +1580,14 @@ async function pull(force){
   if (!url || pulling || !navigator.onLine) return;
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPull = Date.now();
+  const key = pinKey;
   try {
-    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1' + (pinKey ? '&key=' + encodeURIComponent(pinKey) : ''), {cache:'no-store'});
-    if (j && (j.ok || j.error === 'KEY')) setNeedKey(!j.ok);
+    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1' + (key ? '&key=' + encodeURIComponent(key) : ''), {cache:'no-store'});
+    if (j && key === pinKey && (j.ok || j.error === 'KEY')) setNeedKey(!j.ok);
     if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
+  if (key !== pinKey) pull(true); // vừa đổi mã trong lúc đang tải: tải lại bằng mã mới
 }
 function mergeRemote(j){
   let changed = false;
