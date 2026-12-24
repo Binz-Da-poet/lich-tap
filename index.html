@@ -61,7 +61,21 @@ main{animation:rise .3s ease-out}
 .card{background:var(--card);border:none;box-shadow:var(--shadow);border-radius:var(--r);padding:16px;margin:12px 0}
 .banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px}
 .ptrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
-.pt h3{margin-bottom:10px}
+.pthead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ptwk{display:flex;align-items:center;font-size:13px;font-variant-numeric:tabular-nums}
+.pt .ptwk button{width:44px;padding:0;background:none;font-size:22px}
+.pt .ptwk button:disabled{opacity:.25}
+.ptweek{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.pt .ptc{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:84px;padding:7px 0;background:none;border:1.5px solid transparent;font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptc small{font-size:11px}
+.ptc b{font-size:16px}
+.ptc i{font-style:normal;font-size:11px;white-space:nowrap}
+.pt .ptc.has{background:var(--fill)}
+.ptc.has:not(.past) b,.ptc.has:not(.past) span{color:var(--ink)}
+.ptc.wait:not(.past) span{color:var(--warn)}
+.ptc.today small,.ptc.today b,.ptc.today:not(.past) b{color:var(--acc)}
+.pt .ptc[aria-pressed="true"]{border-color:var(--acc)}
+.pt p{margin:0;padding-top:10px;border-top:1px solid var(--line)}
 .pt .note{margin:0 0 10px}
 .ptd{flex:none;width:76px;font-size:14px;font-weight:700;color:var(--muted)}
 .ptrow.now .ptd{color:var(--acc)}
@@ -70,7 +84,6 @@ main{animation:rise .3s ease-out}
 .ptt .st{display:block;font-weight:600;color:var(--warn)}
 .ptt .st.ok{color:var(--ok)}
 .pt button{flex:none;border:none;border-radius:12px;background:var(--fill);font-size:14px;font-weight:700;min-height:44px;padding:0 14px}
-.pt button[data-more]{width:100%;background:none;color:var(--muted)}
 .asklbl{display:block;font-size:14px;font-weight:700;margin-top:12px}
 .asklbl input{display:block;width:100%;height:52px;margin-top:6px;border:none;border-radius:14px;background:var(--fill);font-size:20px;font-weight:700;padding:0 14px;color-scheme:light dark}
 .asklbl textarea{margin-top:6px;font-weight:400}
@@ -911,7 +924,8 @@ const toMin = t => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
 const fromMin = m => pad(Math.floor(m / 60) % 24) + ':' + pad(m % 60);
 const cleanPt = list => list.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date) && HHMM.test(x.from)).map(x => ({date:x.date, from:x.from,
   to:HHMM.test(x.to) ? x.to : '', note:String(x.note ?? ''), ask:HHMM.test(x.ask) ? x.ask : '', msg:String(x.msg ?? ''), reply:String(x.reply ?? '')}));
-let ptAll = false, ptNote = '', ptRev = 0; // ptRev tăng khi vừa gửi đề xuất, để bản tải về cũ hơn không ghi đè
+let ptPick = {}; // {wk, day}: tuần (thứ Hai) và ngày học viên đang xem; trống thì app tự chọn buổi gần nhất
+let ptNote = '', ptRev = 0; // ptRev tăng khi vừa gửi đề xuất, để bản tải về cũ hơn không ghi đè
 // Giờ thực tế (đã tính câu trả lời của PT) và dòng trạng thái
 function ptView(x){
   const q = S.queue.find(q => q.t === 'ask' && ptKey(q) === ptKey(x));
@@ -921,24 +935,36 @@ function ptView(x){
   let st = '';
   if (q) st = `Bạn đề xuất ${q.time} · đang gửi…`;
   else if (x.ask && x.ask !== x.from) st = ok ? `✓ PT đồng ý đổi giờ (trước là ${x.from})` : x.reply ? `PT không đổi được sang ${x.ask}` : `Bạn đề xuất ${x.ask} · chờ PT trả lời`;
-  return {x, start, end, st, ok};
+  return {x, start, end, st, ok, wait: !!q || (!!st && !ok && !x.reply)};
 }
-function ptUpcoming(){
-  const t = today(), now = hm(Date.now());
-  return S.pt.map(ptView).filter(({x, start, end}) => x.date > t || (x.date === t && (!end || end <= start || end > now)))
-    .sort((a, b) => (a.x.date + a.start).localeCompare(b.x.date + b.start));
-}
+const ptLive = ({x, start, end}) => x.date > today() || (x.date === today() && (!end || end <= start || end > hm(Date.now()))); // chưa kết thúc
+const monday = d => addDays(d, -((parseD(d).getDay() + 6) % 7));
 const ptDay = d => d === today() ? 'Hôm nay' : d === addDays(today(), 1) ? 'Ngày mai' : WD[parseD(d).getDay()] + ' ' + dm(d);
 const ptTime = v => v.end ? v.start + '–' + v.end : 'từ ' + v.start;
+// Dải tuần T2–CN: mỗi ngày một ô, bên dưới là các buổi của ngày đang chọn
 function renderPt(){
   const el = $('#ptCard'); if (!el) return;
-  const list = view.date < today() ? [] : ptUpcoming(), more = ptAll ? 0 : Math.max(0, list.length - 3);
-  el.hidden = view.date < today() || (!list.length && !ptNote);
-  el.innerHTML = `<h3>📅 PT đi tập</h3>${ptNote ? `<div class="note">${esc(ptNote)}</div>` : ''}`
-    + list.slice(0, more ? 3 : undefined).map(v => `<div class="ptrow${v.x.date === today() ? ' now' : ''}"><span class="ptd">${ptDay(v.x.date)}</span>
+  const t = today(), wk0 = monday(t);
+  const list = S.pt.map(ptView).sort((a, b) => (a.x.date + a.start).localeCompare(b.x.date + b.start));
+  el.hidden = view.date < t || (!list.some(v => v.x.date >= wk0) && !ptNote);
+  const weeks = [wk0, addDays(wk0, 7), ...list.map(v => monday(v.x.date))].sort(), lo = weeks[0], hi = weeks[weeks.length-1];
+  const next = list.find(ptLive), want = ptPick.wk || (next ? monday(next.x.date) : wk0);
+  const wk = want < lo ? lo : want > hi ? hi : want, days = [0,1,2,3,4,5,6].map(i => addDays(wk, i));
+  const inWk = list.filter(v => days.includes(v.x.date)), auto = inWk.find(ptLive) || inWk[inWk.length-1];
+  const sel = days.includes(ptPick.day) ? ptPick.day : auto ? auto.x.date : '';
+  const cell = d => {
+    const v = inWk.filter(v => v.x.date === d), f = v.find(ptLive) || v[0];
+    const cls = ['ptc', d === t && 'today', v.length && 'has', !v.some(ptLive) && 'past', v.some(x => x.wait) && 'wait'].filter(Boolean).join(' ');
+    return `<button class="${cls}" data-ptd="${d}" aria-pressed="${d === sel}" aria-label="${WDL[parseD(d).getDay()]} ${dm(d)}: ${v.map(ptTime).join(', ') || 'không có buổi'}"><small>${WD[parseD(d).getDay()]}</small><b>${Number(d.slice(8))}</b>${
+      f ? `<span>${f.start}</span><i>${v.length > 1 ? `+${v.length - 1}` : f.end}</i>` : '<span>–</span>'}</button>`;
+  };
+  const row = v => `<div class="ptrow${v.x.date === t ? ' now' : ''}"><span class="ptd">${ptDay(v.x.date)}</span>
       <span class="ptt"><b>${ptTime(v)}</b>${esc(v.x.note)}${v.st ? `<span class="st${v.ok ? ' ok' : ''}">${esc(v.st)}</span>` : ''}</span>
-      <button data-ask="${ptKey(v.x)}" aria-label="Đề xuất giờ khác cho buổi ${ptDay(v.x.date)} ${ptTime(v)}">Đổi giờ</button></div>`).join('')
-    + (more ? `<button data-more>Xem thêm ${more} buổi</button>` : '');
+      ${ptLive(v) ? `<button data-ask="${ptKey(v.x)}" aria-label="Đề xuất giờ khác cho buổi ${ptDay(v.x.date)} ${ptTime(v)}">Đổi giờ</button>` : '<span class="small muted">Đã qua</span>'}</div>`;
+  el.dataset.wk = wk;
+  el.innerHTML = `<div class="pthead"><h3>📅 PT đi tập</h3><div class="ptwk"><button data-ptw="-1" aria-label="Tuần trước"${wk <= lo ? ' disabled' : ''}>‹</button><b>${dm(wk)} – ${dm(days[6])}</b><button data-ptw="1" aria-label="Tuần sau"${wk >= hi ? ' disabled' : ''}>›</button></div></div>`
+    + (ptNote ? `<div class="note">${esc(ptNote)}</div>` : '') + `<div class="ptweek">${days.map(cell).join('')}</div>`
+    + (inWk.filter(v => v.x.date === sel).map(row).join('') || `<p class="small muted">${sel ? ptDay(sel) + ': PT không có buổi nào.' : 'Chưa có lịch cho tuần này.'}</p>`);
 }
 let askKey = '';
 const ptByKey = k => S.pt.find(x => ptKey(x) === k);
@@ -1040,6 +1066,7 @@ function goDate(d, type){ view.date = d; view.type = type || null; expanded.clea
 function rollDay(){
   const t = today();
   if (t === seenDay) return;
+  ptPick = {};
   if (view.date === seenDay) {
     const s = cur.session;
     if (s.startedAt && !s.finishedAt && Date.now() - Math.max(s.startedAt, lastDoneAt(s)) < 3*36e5) return; // tập qua nửa đêm
@@ -1110,7 +1137,14 @@ $('#dayView').addEventListener('click', e => {
   if (e.target.id === 'finishBtn') { finishSession(); return; }
   const pt = e.target.closest('[data-ask]');
   if (pt) { openAsk(pt.dataset.ask); return; }
-  if (e.target.closest('[data-more]')) { ptAll = true; renderPt(); return; }
+  const pw = e.target.closest('[data-ptw]'), pd = e.target.closest('[data-ptd]');
+  if (pw || pd) {
+    const wk = $('#ptCard').dataset.wk;
+    ptPick = pw ? {wk: addDays(wk, 7 * pw.dataset.ptw)} : {wk, day: pd.dataset.ptd};
+    renderPt();
+    $('#ptCard').querySelector(pw ? `[data-ptw="${pw.dataset.ptw}"]` : `[data-ptd="${pd.dataset.ptd}"]`).focus({preventScroll:true});
+    return;
+  }
   if (e.target.id === 'startBtn') { openFocus(); return; }
   const zoom = e.target.closest('[data-zoom]');
   if (zoom) { openZoom(zoom.dataset.zoom); return; }
