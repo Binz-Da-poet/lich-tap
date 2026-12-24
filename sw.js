@@ -1,6 +1,7 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Khi thay ảnh hoặc icon, tăng số phiên bản CACHE để điện thoại tải bản mới.
 const CACHE = 'lichtap-v5';
+const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const IMAGES = [
   './img/treadmill-0.jpg',
@@ -81,14 +82,18 @@ self.addEventListener('fetch', e => {
 
   // Trang chính: ưu tiên mạng để luôn có bản mới, mất mạng thì dùng bản đã lưu
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
-    e.respondWith(fetch(req).then(res => {
+    // mạng yếu: chờ tối đa NAV_WAIT rồi mở bản đã lưu; bản mới tải xong sau đó được cất cho lần mở sau
+    const net = fetch(req).then(async res => {
       const ct = res.headers.get('content-type') || '';
-      if (res.ok && ct.includes('text/html')) {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put('./index.html', copy));
-      }
+      if (res.ok && ct.includes('text/html')) await caches.open(CACHE).then(c => c.put('./index.html', res.clone())).catch(() => {}); // máy đầy bộ nhớ vẫn mở bản mới
       return res;
-    }).catch(() => caches.match('./index.html')));
+    });
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith((async () => {
+      const saved = await caches.match('./index.html');
+      if (!saved) return net;
+      return Promise.race([net.catch(() => saved), new Promise(ok => setTimeout(() => ok(saved), NAV_WAIT))]);
+    })());
     return;
   }
   // Ảnh, icon: ưu tiên bản đã lưu

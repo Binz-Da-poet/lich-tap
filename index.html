@@ -60,6 +60,11 @@ header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--b
 main{animation:rise .3s ease-out}
 .card{background:var(--card);border:none;box-shadow:var(--shadow);border-radius:var(--r);padding:16px;margin:12px 0}
 .banner{display:flex;align-items:center;gap:10px;background:var(--warn-soft);border-radius:14px;padding:10px 14px;margin:10px 0 0;font-size:14px}
+.banner.key{flex-wrap:wrap}
+.banner.key label,.banner.key div{flex:1 0 100%}
+.banner.key div:empty{display:none}
+.banner.key input{flex:1;min-width:0;height:44px;border:none;border-radius:12px;background:var(--card);padding:0 12px;font-size:16px}
+.banner.key button{flex:none;height:44px;border:none;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;padding:0 18px}
 .note{background:var(--warn-soft);border-radius:16px;padding:12px 14px;margin:12px 0;font-size:14px}
 
 /* ---------- hero ---------- */
@@ -344,7 +349,7 @@ dialog::backdrop{background:rgba(10,0,20,.55);-webkit-backdrop-filter:blur(4px);
 .zhead div{flex:1}
 .zhead h3{font-size:22px;font-weight:800}
 footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-height:1.6}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.demo img.b{animation-duration:5s!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.demo img.b,.wthumb img.b{animation-duration:5s!important}}
 </style>
 </head>
 <body>
@@ -359,6 +364,11 @@ footer{font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-he
 
 <div class="wrap">
   <div id="syncBanner" class="banner" hidden></div>
+  <form id="keyBanner" class="banner key" hidden>
+    <label for="keyIn">🔒 Nhập mã PT đưa để gửi và tải kết quả. Kết quả vẫn được lưu trên máy.</label>
+    <input id="keyIn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button>Lưu</button>
+    <div id="keyMsg" role="alert"></div>
+  </form>
   <main id="dayView"></main>
   <main id="calView" hidden></main>
   <footer>Dừng tập nếu đau bất thường, chóng mặt, tê hoặc yếu tay.<br>Hằng ngày: ~1.800 kcal · 85 g protein · 1.5–2 L nước · ngủ 7–9 giờ.<br>iPhone: tắt chế độ im lặng để nghe tiếng bíp hết giờ nghỉ.<br>Ảnh minh họa: free-exercise-db (public domain).</footer>
@@ -642,14 +652,18 @@ function countDone(s){ return Object.values(s.sets).reduce((a,rows) => a + rows.
 const lastDoneAt = s => Math.max(0, ...Object.values(s.sets).flat().filter(r => r.done).map(r => r.doneAt || 0));
 // Giờ kết thúc: bấm Hoàn thành trễ hơn 30 phút sau set cuối thì tính theo set cuối
 const endTime = s => { const now = Date.now(), last = lastDoneAt(s); return last && now - last > 30*60e3 ? last : now; };
+const isLight = type => !!(DAYS[type] && DAYS[type].light);
+// Lần tập gần nhất của bài. Buổi thường so với buổi thường, buổi Nhẹ so với buổi Nhẹ (để tạ nhẹ không kéo mức tạ xuống);
+// chưa có buổi cùng loại thì lấy tạm buổi loại kia.
 function lastFor(exId, exceptKey){
+  const light = isLight(String(exceptKey).split('_')[1]);
   let best = null;
   for (const s of Object.values(S.sessions)) {
     if (!s.touched || s.key === exceptKey) continue;
     const rows = doneRows(s, exId);
     if (!rows.length) continue;
-    const t = Math.max(...rows.map(r => r.doneAt || 0));
-    if (!best || s.date > best.date || (s.date === best.date && t > best.t)) best = {t, date:s.date, rows};
+    const t = Math.max(...rows.map(r => r.doneAt || 0)), same = isLight(s.type) === light;
+    if (!best || (same !== best.same ? same : s.date > best.date || (s.date === best.date && t > best.t))) best = {t, date:s.date, rows, same};
   }
   return best;
 }
@@ -665,15 +679,16 @@ function ensureSession(key, type, day, date, exs){
     const last = lastFor(ex.id, key);
     const n = plannedSets(ex, day, date);
     const rows = [];
-    for (let i = 0; i < n; i++) rows.push(newRow(ex, last, i));
+    for (let i = 0; i < n; i++) rows.push(newRow(type, ex, last, i));
     s.sets[ex.id] = rows;
   }
   return s;
 }
-function newRow(ex, last, i){
+// id có kèm mã buổi và mã bài (vd "mxu5d5yn3jan3i_A_hipthrust") để đổi tên hiển thị không làm mất lịch sử trên Sheet
+function newRow(type, ex, last, i){
   const p = last ? last.rows[Math.min(i, last.rows.length-1)] : null;
   const t = ex.target, kg = p ? p.kg : '';
-  return {id:uid(), kg, kg0:kg, v:p ? p.v : (ex.uni ? '' : t), l:p ? p.l : (ex.uni ? t : ''), r:p ? p.r : (ex.uni ? t : ''),
+  return {id:`${uid()}_${type}_${ex.id}`, kg, kg0:kg, v:p ? p.v : (ex.uni ? '' : t), l:p ? p.l : (ex.uni ? t : ''), r:p ? p.r : (ex.uni ? t : ''),
           rir:'', done:false, doneAt:0, rest:''};
 }
 // Xong 1 set: các set sau còn trống, hoặc đang bằng số kg điền sẵn của set này, sẽ đổi theo số kg vừa tập.
@@ -985,7 +1000,7 @@ $('#dayView').addEventListener('click', e => {
     const rows = cur.session.sets[ex.id];
     // chép số từ set gần nhất đã nhập (ưu tiên set đã xong), không phải hàng trống cuối cùng
     const prev = [...rows].reverse().find(r => r.done) || [...rows].reverse().find(r => String(r.kg ?? '') !== '' || String(r.v ?? '') !== '') || null;
-    rows.push(prev ? {...newRow(ex, null, 0), kg:prev.kg, v:prev.v, l:prev.l, r:prev.r} : newRow(ex, lastFor(ex.id, cur.key), 0));
+    rows.push(prev ? {...newRow(cur.type, ex, null, 0), kg:prev.kg, v:prev.v, l:prev.l, r:prev.r} : newRow(cur.type, ex, lastFor(ex.id, cur.key), 0));
     touch(); save();
     card.querySelector('.sets').insertAdjacentHTML('beforeend', rowHTML(ex, rows[rows.length-1], rows.length-1));
     updateCard(ex); updateProgress();
@@ -1468,6 +1483,21 @@ function enqueueSession(s){
   }, 'session:'+s.key);
 }
 let syncing = false, syncErr = '', flushT = null;
+// Mã của PT: chỉ cần khi PT đặt KEY trong Apps Script. Nhập 1 lần trên mỗi máy.
+const KEY_STORE = 'hh-key';
+let pinKey = '', needKey = false;
+try { pinKey = localStorage.getItem(KEY_STORE) || ''; } catch(e) {}
+function setNeedKey(on){
+  needKey = on; $('#keyBanner').hidden = !on;
+  $('#keyMsg').textContent = on && pinKey ? 'Mã chưa đúng, bạn nhập lại nhé.' : '';
+}
+$('#keyBanner').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#keyIn').value.trim(); if (!v) return;
+  pinKey = v; try { localStorage.setItem(KEY_STORE, v); } catch(_) {}
+  $('#keyIn').blur(); $('#keyMsg').textContent = 'Đã lưu mã, đang chờ kiểm tra…';
+  flush(); pull(true);
+});
 const flushSoon = () => { clearTimeout(flushT); flushT = setTimeout(flush, 1200); };
 const NET_TIMEOUT = 30000; // quá 30 giây không trả lời thì bỏ, để lần sau còn gửi/tải được
 async function fetchJson(url, opts){
@@ -1484,10 +1514,12 @@ async function flush(){
   syncing = true; syncStatus();
   const batch = S.queue.slice(0, 40);
   try {
-    const body = JSON.stringify({items: batch.map(({_k, ...x}) => x)});
+    const body = JSON.stringify({key: pinKey || undefined, items: batch.map(({_k, ...x}) => x)});
     // app vừa bị ẩn: keepalive để trình duyệt gửi nốt (giới hạn 64 KB)
     const j = await fetchJson(url, {method:'POST', body, keepalive: document.hidden && body.length < 20000});
+    if (j.error === 'KEY') setNeedKey(true);
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
+    setNeedKey(false);
     const sent = new Set(batch);
     S.queue = S.queue.filter(q => !sent.has(q));
     syncErr = ''; save();
@@ -1500,7 +1532,7 @@ setInterval(() => { if (!document.hidden && !isEditing()) rollDay(); flush(); },
 window.addEventListener('online', () => { flush(); pull(true); });
 function syncStatus(){
   const n = S.queue.length, b = $('#syncBanner');
-  const show = n > 0 && !!syncErr;
+  const show = n > 0 && !!syncErr && !needKey;
   b.hidden = !show;
   if (show) b.textContent = `⏳ ${n} mục chưa gửi được lên Google Sheet (${syncErr}). App sẽ tự gửi lại khi có mạng.`;
 }
@@ -1509,6 +1541,11 @@ function syncStatus(){
 // Dữ liệu trên máy luôn được ưu tiên; chỉ thêm những set/buổi mà máy này chưa có.
 const TYPE_BY_TITLE = Object.fromEntries(Object.entries(DAYS).map(([t, d]) => [d.title, t]));
 const EX_BY_NAME = Object.fromEntries(Object.entries(EX).map(([id, e]) => [e.name, id]));
+// Buổi + bài của một dòng Log: đọc từ mã trong id; dòng cũ chưa có mã thì tra theo tên
+const rowCodes = (id, title, name) => {
+  const m = /_([A-Z]+)_([a-z]+)$/.exec(id);
+  return m && Object.hasOwn(DAYS, m[1]) && Object.hasOwn(EX, m[2]) ? {type:m[1], exId:m[2]} : {type:TYPE_BY_TITLE[title], exId:EX_BY_NAME[name]};
+};
 // Google đôi khi trả ô ngày dạng "Wed Dec 16 2026 14:04:33 GMT+0900 (…)": lấy đúng ngày giờ ghi trong chuỗi (không đổi múi giờ)
 const MONTHS = {Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
 const normStamp = s => {
@@ -1533,7 +1570,8 @@ async function pull(force){
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPull = Date.now();
   try {
-    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
+    const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1' + (pinKey ? '&key=' + encodeURIComponent(pinKey) : ''), {cache:'no-store'});
+    if (j && (j.ok || j.error === 'KEY')) setNeedKey(!j.ok);
     if (j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
@@ -1551,7 +1589,7 @@ function mergeRemote(j){
     return S.sessions[key] || (S.sessions[key] = {key, date, type, title:DAYS[type].title, sets:{}, warmup:[], note:'', startedAt:0, finishedAt:0, touched:false});
   };
   // Log: [Ngày, Buổi, Bài tập, Set, kg, Reps, Trái, Phải, Đơn vị, RIR, Nghỉ, Ghi lúc, id]
-  const sets = j.log.map(r => ({date:normStamp(r[0]).slice(0,10), type:TYPE_BY_TITLE[r[1]], exId:EX_BY_NAME[r[2]], setNo:parseInt(r[3], 10),
+  const sets = j.log.map(r => ({date:normStamp(r[0]).slice(0,10), ...rowCodes(String(r[12] ?? ''), r[1], r[2]), setNo:parseInt(r[3], 10),
       kg:String(r[4] ?? ''), v:String(r[5] ?? ''), l:String(r[6] ?? ''), r:String(r[7] ?? ''), rir:String(r[9] ?? ''), rest:String(r[10] ?? ''), at:r[11], id:String(r[12] ?? '')}))
     .filter(x => x.id && x.type && x.exId && x.setNo > 0 && /^\d{4}-\d\d-\d\d$/.test(x.date) && !known.has(x.id) && !pendingDel.has(x.id) && x.date+'_'+x.type !== busyKey)
     .sort((a,b) => a.setNo - b.setNo);
@@ -1562,7 +1600,7 @@ function mergeRemote(j){
     const list = s.sets[x.exId] || (s.sets[x.exId] = []);
     const row = {id:x.id, kg:x.kg, v:x.v, l:x.l, r:x.r, rir:x.rir, done:true, doneAt:parseStamp(x.at) || parseStamp(x.date), rest:x.rest};
     const i = x.setNo - 1;
-    while (list.length < i) list.push(newRow(ex, null, list.length));
+    while (list.length < i) list.push(newRow(x.type, ex, null, list.length));
     if (i === list.length) list.push(row);
     else if (!list[i].done) list[i] = row; // thay hàng còn trống
     else { const k = list.findIndex(r => !r.done); if (k >= 0) list[k] = row; else list.push(row); }
@@ -1573,8 +1611,8 @@ function mergeRemote(j){
   // đủ số set theo giáo án; set chưa làm điền sẵn theo set đã làm trong buổi
   for (const {s, ex, day} of pads.values()) {
     const list = s.sets[ex.id], done = list.filter(r => r.done), n = ex.sets ? plannedSets(ex, day, s.date) : 0;
-    for (let i = 0; i < list.length; i++) if (!list[i].done && list[i].kg === '' && done.length) list[i] = newRow(ex, {rows:done}, i);
-    while (list.length < n) list.push(newRow(ex, {rows:done}, list.length));
+    for (let i = 0; i < list.length; i++) if (!list[i].done && list[i].kg === '' && done.length) list[i] = newRow(s.type, ex, {rows:done}, i);
+    while (list.length < n) list.push(newRow(s.type, ex, {rows:done}, list.length));
   }
   // Sessions: [Ngày, Buổi, Bắt đầu, Kết thúc, Thời lượng, Số set, Khởi động, Ghi chú, Cập nhật, id]
   for (const r of j.sessions) {
