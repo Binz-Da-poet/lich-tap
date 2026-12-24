@@ -162,6 +162,8 @@ details.warm > .small{padding-bottom:14px}
 @keyframes swap{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
 .tag{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
 .imgnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
+.gym{font-size:13px;color:var(--muted);margin:10px 2px}
+.gym b{color:var(--ink);font-weight:600}
 .mus{display:flex;gap:12px;align-items:center;margin:12px 0 4px;background:var(--fill);border-radius:16px;padding:10px}
 .bm{flex:none;width:128px;height:auto}
 .bm .base{fill:var(--body)}
@@ -429,20 +431,26 @@ const MUSCLE = {
 // kind: load = tạ + reps | bw = chỉ reps | time = giây | task = phút
 // rest: c = bài chính | i = bài phụ | p = khởi động nhẹ (30s)
 // img: có ảnh img/<id>-0.jpg + -1.jpg | anim: hình động tự vẽ | m: nhóm cơ {p: chính, s: phụ}
+// at: tên máy ghi ở phòng FIT PLACE24 博多駅南店 | alt: bài thay thế khi máy bận
 const EX = {
   hipthrust:{name:'Machine Hip Thrust',jp:'ヒップスラスト',kind:'load',rest:'c',start:'Mức nhẹ nhất của máy',yt:'machine hip thrust form',img:1,
+    at:'ヒップスラスト (1 máy)',alt:'Hip Thrust trên スミスマシン, thử thanh không trước',
     note:'Ảnh minh họa dùng tạ đòn. Trên máy Hip Thrust động tác tương tự.',m:{p:['glutes'],s:['hamstrings','quads','glute_med']},
     cues:['Lưng trên tựa đệm, cằm hơi gập, mắt nhìn phía trước','Đẩy bằng gót chân, siết mông ở điểm cao nhất 1 giây','Không ưỡn thắt lưng khi lên cao']},
   legpress:{name:'Seated Leg Press',jp:'シーテッドレッグプレス',kind:'load',rest:'c',start:'20–40 kg',yt:'seated leg press form',img:1,
+    at:'シーテッドレッグプレス (1 máy)',alt:'Goblet Squat',
     m:{p:['quads','glutes'],s:['hamstrings','adductors']},
     cues:['Lưng và hông áp sát ghế suốt bài','Hạ tới khi đùi khoảng 90°, không để hông cuộn khỏi ghế','Không khóa cứng gối khi đẩy lên']},
   latpd:{name:'Lat Pulldown',jp:'ラットプルダウン',kind:'load',rest:'c',start:'10–15 kg',yt:'lat pulldown form women',img:1,
+    at:'ラットプルダウン（ケーブル） (2 máy)',
     m:{p:['lats'],s:['midback','biceps','delt_r']},
     cues:['Tay rộng hơn vai, ngực mở','Kéo thanh về ngực trên bằng khuỷu tay, ép bả vai xuống','Lên chậm 2–3 giây, không đung đưa người']},
   chest:{name:'Machine Chest Press',jp:'チェストプレス',kind:'load',rest:'c',start:'5–10 kg',yt:'machine chest press form',img:1,
+    at:'シーテッドチェストプレス (2 máy)',
     m:{p:['chest'],s:['delt_f','triceps']},
     cues:['Chỉnh ghế để tay cầm ngang giữa ngực','Bả vai ép ra sau và xuống suốt bài','Đẩy ra không khóa khuỷu, về chậm']},
   sacr:{name:'Single-Arm Cable Row',jp:'片手ケーブルロー',kind:'load',uni:true,rest:'i',start:'2.5–5 kg',yt:'single arm cable row form',img:1,
+    at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
     m:{p:['midback','lats'],s:['delt_r','biceps']},
     cues:['Tay TRÁI trước, rồi tay phải cùng mức tạ và số reps','Kéo khuỷu về phía hông, không xoay thân','Giữ 1 giây khi bả vai ép lại']},
   latraise:{name:'Dumbbell Lateral Raise',jp:'サイドレイズ',kind:'load',rest:'i',start:'1–2 kg/tay',yt:'dumbbell lateral raise form',img:1,
@@ -458,36 +466,44 @@ const EX = {
     note:'Ảnh dùng kettlebell, có thể thay bằng 1 quả tạ đơn.',m:{p:['quads','glutes'],s:['adductors','abs']},
     cues:['Ôm tạ trước ngực, khuỷu hướng xuống','Ngồi xuống giữa hai gót, gối theo hướng mũi chân','Ngực mở, gót không nhấc khỏi sàn']},
   legcurl:{name:'Seated Leg Curl',jp:'シーテッドレッグカール',kind:'load',rest:'i',start:'10–15 kg',yt:'seated leg curl form',img:1,
+    at:'シーテッドレッグカール (1 máy)',alt:'ライイングレッグカール (nằm sấp)',
     m:{p:['hamstrings'],s:['calves']},
     cues:['Trục máy thẳng khớp gối, đệm chặn đùi chắc','Cuộn xuống hết biên độ, giữ 1 giây','Về chậm, không để tạ bật']},
   abduct:{name:'Hip Abduction',jp:'アブダクション',kind:'load',rest:'i',start:'10–20 kg',yt:'hip abduction machine glutes form',img:1,
+    at:'インナーサイ/アウターサイ (2 máy), chọn phía アウターサイ (mở chân ra)',
     m:{p:['glute_med'],s:['glutes']},
     cues:['Hơi đổ người về trước để vào mông nhiều hơn','Mở chân ra, giữ 1 giây','Khép lại chậm, không để tạ đập']},
   split:{name:'Supported Split Squat',jp:'スプリットスクワット',kind:'bw',uni:true,rest:'c',start:'Bodyweight',yt:'supported split squat form',img:1,
     note:'Giáo án: tay vịn máy hoặc khung để giữ thăng bằng.',m:{p:['quads','glutes'],s:['hamstrings','adductors']},
     cues:['Tay vịn máy hoặc khung để giữ thăng bằng','Hạ thẳng xuống, gối sau gần chạm sàn','Chân TRÁI trước, rồi chân phải']},
   facepull:{name:'Cable Face Pull',jp:'フェイスプル',kind:'load',rest:'i',start:'2.5–5 kg',yt:'cable face pull form',img:1,
+    at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
     m:{p:['delt_r'],s:['midback','traps']},
     cues:['Ròng rọc ngang mắt, dùng tay cầm dây thừng','Kéo về phía mặt, tách hai đầu dây, khuỷu cao','Ép vai sau, giữ 1 giây']},
   calf:{name:'Standing Calf Raise',jp:'カーフレイズ',kind:'bw',rest:'i',start:'Bodyweight',yt:'standing calf raise form',img:1,
     note:'Ảnh dùng máy. Giáo án làm không tạ trên bục.',m:{p:['calves'],s:[]},
     cues:['Đứng mép bục, tay vịn nhẹ','Nhón lên cao nhất, giữ 1 giây','Hạ chậm xuống hết biên độ']},
   pallof:{name:'Pallof Press',jp:'パロフプレス',kind:'load',uni:true,rest:'i',start:'2.5–5 kg',yt:'pallof press form',img:1,
+    at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
     m:{p:['obliques','abs'],s:['delt_f']},
     cues:['Đứng nghiêng với máy cáp, tay giữ trước ngực','Đẩy thẳng tay ra, không để thân bị kéo xoay','Giữ 2 giây rồi thu về. Bên trái trước']},
   seatedrow:{name:'Seated Cable Row',jp:'シーテッドロー',kind:'load',rest:'c',start:'10–15 kg',yt:'seated cable row form',img:1,
+    at:'シーテッドロウ (1 máy)',alt:'ローロウ',
     m:{p:['midback','lats'],s:['biceps','delt_r']},
     cues:['Ngồi thẳng, ngực mở','Kéo về bụng, khuỷu sát thân, ép bả vai','Duỗi về chậm, không gập lưng']},
   incline:{name:'Incline Dumbbell Press',jp:'インクラインダンベルプレス',kind:'load',rest:'c',start:'2–4 kg/tay',yt:'incline dumbbell press form',img:1,
     m:{p:['chest'],s:['delt_f','triceps']},
     cues:['Ghế nghiêng khoảng 30°','Hạ tạ ngang ngực trên, khuỷu khoảng 45°','Đẩy lên, không khóa khuỷu']},
   salat:{name:'Single-Arm Lat Pulldown',jp:'片手ラットプルダウン',kind:'load',uni:true,rest:'i',start:'2.5–5 kg',yt:'single arm lat pulldown form',img:1,
+    at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
     m:{p:['lats'],s:['midback','biceps']},
     cues:['Tay cầm đơn, người hơi nghiêng về bên kéo','Kéo khuỷu xuống hông, cảm nhận cơ lưng xô','Tay TRÁI trước, rồi tay phải cùng mức tạ']},
   revfly:{name:'Reverse Pec Deck',jp:'リバースフライ',kind:'load',rest:'i',start:'Mức nhẹ của máy',yt:'reverse pec deck rear delt form',img:1,
+    at:'ペクトラル/リバースフライ (2 máy)',
     m:{p:['delt_r'],s:['midback','traps']},
     cues:['Ngực áp đệm, tay cầm ngang vai','Mở tay ra sau bằng vai sau, không nhún vai','Về chậm']},
   cablelat:{name:'Cable Lateral Raise',jp:'ケーブルサイドレイズ',kind:'load',rest:'i',start:'Mức nhẹ nhất (1.25–2.5 kg)',yt:'cable lateral raise form',img:1,
+    at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
     note:'Ảnh: ngồi, hai tay. Có thể đứng và làm từng tay.',m:{p:['delt_s'],s:['traps']},
     cues:['Ròng rọc thấp, kéo chéo trước thân','Nâng tới ngang vai, không nhún vai','Ghi số reps mỗi tay']},
   sideplank:{name:'Side Plank',jp:'サイドプランク',kind:'time',uni:true,rest:'i',start:'Bodyweight',yt:'side plank form',img:1,
@@ -495,6 +511,7 @@ const EX = {
     cues:['Khuỷu ngay dưới vai, thân thẳng một đường','Đẩy hông lên, siết bụng và mông','Bên trái trước, ghi số giây mỗi bên']},
   // ---- các động tác khởi động (không nằm trong Day A/B/C) ----
   treadmill:{name:'Treadmill đi bộ',jp:'トレッドミル（ウォーキング）',kind:'task',rest:'p',start:'4–5 km/h',yt:'treadmill walking warm up',img:1,
+    at:'ランニングマシン (10 máy)',
     m:{p:['quads','glutes'],s:['hamstrings','calves']},
     cues:['Đi bộ tốc độ thoải mái 4–5 km/h, có thể để dốc nhẹ 1–3%','Đứng thẳng, vung tay tự nhiên, không bám tay vịn','Mục tiêu: người ấm lên, thở nhanh nhẹ nhưng vẫn nói chuyện được']},
   catcow:{name:'Cat-Cow',jp:'キャット＆カウ',kind:'bw',rest:'p',start:'Bodyweight',yt:'cat cow stretch',img:1,
@@ -513,14 +530,14 @@ const EX = {
 };
 const UNIT = {load:'reps',bw:'reps',time:'giây',task:'phút'};
 
-// [id, số set, nhãn reps, reps mục tiêu (nếu nhãn là khoảng)]
+// [id, số set, nhãn reps, reps mục tiêu (nếu nhãn là khoảng)]. Các bài dùng trụ cáp xếp liền nhau để khỏi phải chờ lại.
 const DAYS = {
   A:{title:'Day A – Mông, lưng và ngực',short:'A',kind:'gym',warmup:true,ex:[
-    ['hipthrust',3,'12'],['legpress',2,'12'],['latpd',3,'12'],['chest',2,'12'],['sacr',2,'12'],['latraise',2,'15'],['deadbug',2,'10']]},
+    ['hipthrust',3,'12'],['legpress',2,'12'],['latpd',3,'12'],['chest',2,'12'],['sacr',2,'12'],['latraise',3,'15'],['deadbug',2,'10']]},
   B:{title:'Day B – Chân, mông và thăng bằng',short:'B',kind:'gym',warmup:true,ex:[
-    ['rdl',3,'12'],['goblet',2,'12'],['legcurl',2,'12'],['abduct',3,'15'],['split',2,'10'],['facepull',2,'15'],['calf',2,'15'],['pallof',2,'12']]},
+    ['rdl',3,'12'],['goblet',2,'12'],['legcurl',2,'12'],['abduct',3,'15'],['split',2,'10'],['calf',2,'15'],['facepull',2,'15'],['pallof',2,'12']]},
   C:{title:'Day C – Thân trên và mông',short:'C',kind:'gym',warmup:true,ex:[
-    ['hipthrust',3,'12'],['seatedrow',3,'12'],['incline',2,'12'],['salat',2,'12'],['revfly',2,'15'],['cablelat',2,'15'],['legcurl',2,'12'],['sideplank',2,'20–30',25]]},
+    ['hipthrust',3,'12'],['seatedrow',3,'12'],['incline',2,'12'],['salat',2,'12'],['cablelat',3,'15'],['revfly',2,'15'],['legcurl',2,'12'],['sideplank',2,'20–30',25]]},
   L:{title:'Full Body nhẹ – khoảng 50% volume',short:'Nhẹ',kind:'gym',light:true,warmup:true,
     note:'Buổi nhẹ: RIR 4–5, không tập tới mỏi, không thử mức tạ mới.',ex:[
     ['hipthrust',2,'12'],['latpd',2,'12'],['seatedrow',1,'12'],['chest',1,'12'],['latraise',1,'15'],['facepull',1,'15'],['deadbug',1,'10']]},
@@ -532,7 +549,7 @@ const FIRST_NOTE = 'Buổi đầu tiên: thử tạ nhẹ, ưu tiên học form.
 
 const CHECKPOINTS = {
   '2026-12-29':'📏 Đo lại TANITA TRƯỚC khi tập (cùng khung giờ, chưa ăn no, chưa tắm). Kiểm tra sức mạnh.',
-  '2027-01-10':'📋 Đánh giá cuối giai đoạn phát triển cùng PT.',
+  '2027-01-10':'📋 Đánh giá cùng PT: còn 1 tuần tới ngày thi.',
 };
 
 const PHASES = [
@@ -784,6 +801,10 @@ function musclesHTML(ex){
     <div class="lbl">Cơ chính</div><div class="row">${chips(ex.m.p, 'p')}</div>
     ${ex.m.s && ex.m.s.length ? `<div class="lbl">Cơ hỗ trợ</div><div class="row">${chips(ex.m.s, 's')}</div>` : ''}</div></div>`;
 }
+function gymHTML(ex){
+  if (!ex.at) return '';
+  return `<div class="gym">📍 Ở phòng: <b>${esc(ex.at)}</b>${ex.alt ? `<br>Máy bận: <b>${esc(ex.alt)}</b> (viết vào ghi chú cho PT)` : ''}</div>`;
+}
 function howHTML(ex, open){
   return `<details class="how"${open ? ' open' : ''}><summary>Cách tập</summary><ul>${ex.cues.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     ${ex.yt ? `<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(ex.yt)}" target="_blank" rel="noopener">▶ Xem video mẫu trên YouTube</a>` : ''}</details>`;
@@ -802,6 +823,7 @@ function cardHTML(ex, idx){
       <div class="meta"><span class="pill">${esc(setLabel(ex))}</span><span class="pill soft">${ex.kind === 'load' ? 'Tạ thử: ' : ''}${esc(ex.start)}</span>${ex.kind !== 'task' ? `<span class="pill soft">Nghỉ ${restFor(ex)}s</span>` : ''}</div>
       ${demoHTML(ex)}
       ${ex.note ? `<div class="imgnote">${esc(ex.note)}</div>` : ''}
+      ${gymHTML(ex)}
       ${musclesHTML(ex)}
       ${p1 ? `<div class="small muted">Tuần đầu chỉ cần 1–2 set (giáo án đầy đủ: ${ex.sets} set).</div>` : ''}
       ${howHTML(ex, false)}
@@ -1036,6 +1058,7 @@ function openZoom(exId){
     <div class="zin"><div class="zhead"><div><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div></div>
       <button class="iconbtn" id="zoomClose" aria-label="Đóng">✕</button></div>
       ${ex.note ? `<div class="imgnote">${esc(ex.note)}</div>` : ''}
+      ${gymHTML(ex)}
       ${musclesHTML(ex)}${howHTML(ex, true)}</div>`;
   $('#zoom').showModal();
 }
@@ -1269,7 +1292,7 @@ function focusSetHTML({ex, i}){
     <div class="fmeta"><div><small>Set</small><b>${i+1}<span> / ${rows.length}</span></b></div><div><small>Mục tiêu</small><b>${esc(targetText(ex))}</b></div><div><small>Nghỉ</small><b>${restFor(ex)}s</b></div></div>`;
   if (lr) h += `<div class="last">Lần trước (${dm(last.date)}), set ${li+1}: <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}</div>`;
   else if (ex.kind === 'load') h += `<div class="last">Tạ thử gợi ý: <b>${esc(ex.start)}</b></div>`;
-  if (i === 0) h += tipFor(ex, last, ph);
+  if (i === 0) h += tipFor(ex, last, ph) + gymHTML(ex); // tên máy chỉ cần lúc đi tới máy
   h += howHTML(ex, false);
   h += `<section class="card fform" data-ex="${ex.id}" data-i="${i}"><h3>Kết quả set ${i+1}</h3>`;
   if (ex.kind === 'load') h += stepperHTML('kg', r.kg, 'Mức tạ (kg)', 'decimal', kgStep(ex));
