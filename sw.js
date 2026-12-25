@@ -1,6 +1,6 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Mỗi lần đưa bản mới lên mạng đều phải tăng số phiên bản CACHE: app đang mở nhờ đó mới biết để đổi.
-const CACHE = 'lichtap-v9';
+const CACHE = 'lichtap-v10';
 const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bvp-400-viet.woff2', './fonts/bvp-400-latin.woff2',

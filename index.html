@@ -1035,7 +1035,7 @@ function renderPt(){
 function ptTick(){
   renderPt();
   const busy = S.pt.some(x => x.date === today() || ptView(x).run === 'on');
-  if (Date.now() - lastPt > (busy ? 110e3 : 290e3)) pull(true, true);
+  if (Date.now() - lastPt > (busy ? 110e3 : 290e3)) pull(true, view.tab !== 'cal'); // đang xem Lịch sử thì tải cả nhật ký
 }
 let askKey = '';
 const ptByKey = k => S.pt.find(x => ptKey(x) === k);
@@ -1135,7 +1135,7 @@ function showTab(tab){
   document.querySelectorAll('.bnav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('#dayView').hidden = tab !== 'day';
   $('#calView').hidden = tab !== 'cal';
-  if (tab === 'cal') { renderCal(); window.scrollTo(0,0); }
+  if (tab === 'cal') { renderCal(); window.scrollTo(0,0); pull(Date.now() - lastPull > 10e3); }
   else renderDay();
 }
 function goDate(d, type){ view.date = d; view.type = type || null; expanded.clear(); showTab('day'); window.scrollTo(0,0); }
@@ -1723,8 +1723,9 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('pagehide', save);
 
 /* ======================= ĐỒNG BỘ GOOGLE SHEETS ======================= */
+let logRev = 0; // tăng khi nhật ký trên máy đổi hoặc vừa gửi xong: bản Sheet đang tải dở lúc đó đã cũ
 function enqueue(item, k){
-  item._k = k;
+  item._k = k; if (item.t !== 'ask') logRev++;
   const i = S.queue.findIndex(q => q._k === k);
   if (i >= 0) S.queue[i] = item; else S.queue.push(item);
   save(); syncStatus(); flushSoon();
@@ -1770,7 +1771,7 @@ async function flush(){
     const j = await fetchJson(url, {method:'POST', body, keepalive: document.hidden && body.length < 20000});
     if (!j.ok) throw new Error(j.error || 'Lỗi từ Google Sheet');
     const sent = new Set(batch);
-    S.queue = S.queue.filter(q => !sent.has(q));
+    S.queue = S.queue.filter(q => !sent.has(q)); logRev++;
     ptSent(batch, j.missed || []);
     syncErr = ''; save();
   } catch(e) { syncErr = e.message || 'Lỗi mạng'; }
@@ -1790,7 +1791,7 @@ function syncStatus(){
 }
 
 /* ============ TẢI LỊCH SỬ TỪ GOOGLE SHEET (máy nào mở cũng thấy kết quả mới nhất) ============ */
-// Dữ liệu trên máy luôn được ưu tiên; chỉ thêm những set/buổi mà máy này chưa có.
+// Lịch sử lấy theo Google Sheet: sửa, xoá trên Sheet thì máy theo. Chỉ giữ của máy: mục chưa gửi được và buổi đang tập dở.
 const TYPE_BY_TITLE = Object.fromEntries(Object.entries(DAYS).map(([t, d]) => [d.title, t]));
 const EX_BY_NAME = Object.fromEntries(Object.entries(EX).map(([id, e]) => [e.name, id]));
 // Buổi + bài của một dòng Log: đọc từ mã trong id; dòng cũ chưa có mã thì tra theo tên
@@ -1822,31 +1823,61 @@ async function pull(force, ptOnly){
   if (!url || pulling || !navigator.onLine) return;
   if (!force && Date.now() - lastPull < 60000) return;
   pulling = true; lastPt = Date.now(); if (!ptOnly) lastPull = lastPt;
-  const rev = ptRev;
+  const rev = ptRev, lrev = logRev;
   try {
     const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
     if (j && j.ok && Array.isArray(j.pt) && rev === ptRev) { S.pt = cleanPt(j.pt); S.ptAt = Date.now(); save(); renderPt(); }
-    if (!ptOnly && j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
+    if (!ptOnly && j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions)) {
+      if (lrev !== logRev) { lastPull = 0; if (!F.open && !isEditing()) setTimeout(() => pull(true), 1500); } // vừa ghi thêm trong lúc tải: tải lại
+      else if (mergeRemote(j)) { save(); refreshAfterPull(); }
+    }
   } catch(e) { if (!ptOnly) lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
+}
+// Ô số trên Sheet: "22,5" → "22.5"; '' là trống; null là không phải số (Sheet đổi thành ngày, gõ chữ) thì giữ số của máy
+const numCell = v => { const t = String(v ?? '').trim().replace(',', '.'); return t === '' ? '' : isValidNum(t, true) ? String(Number(t)) : null; };
+function copyCells(row, x){
+  const ex = EX[x.exId]; let changed = false;
+  for (const f of [...(ex.kind === 'load' ? ['kg'] : []), ...(ex.uni ? ['l','r'] : ['v']), ...(needsRir(ex) ? ['rir'] : [])]) {
+    const n = numCell(x[f]);
+    if (n === null || n === numCell(row[f]) || (f === 'rir' && !/^[0-5]?$/.test(n))) continue;
+    row[f] = n; if (f === 'kg') row.kg0 = n; changed = true;
+  }
+  return changed;
 }
 function mergeRemote(j){
   let changed = false;
   // buổi đang tập dở trên máy này thì để yên, lần tải sau sẽ gộp
   const busyKey = cur && (F.open || isEditing()) ? cur.key : null;
-  const pendingDel = new Set(S.queue.filter(q => q.t === 'set' && q.del).map(q => q.id));
+  const pending = new Set(S.queue.filter(q => q.t === 'set').map(q => q.id));
   const pendingSes = new Set(S.queue.filter(q => q.t === 'session').map(q => q.key));
-  const known = new Set();
-  for (const s of Object.values(S.sessions)) for (const rows of Object.values(s.sets)) for (const r of rows) known.add(r.id);
   const getS = (date, type) => {
     const key = date + '_' + type;
     return S.sessions[key] || (S.sessions[key] = {key, date, type, title:DAYS[type].title, sets:{}, warmup:[], note:'', startedAt:0, finishedAt:0, touched:false});
   };
   // Log: [Ngày, Buổi, Bài tập, Set, kg, Reps, Trái, Phải, Đơn vị, RIR, Nghỉ, Ghi lúc, id]
-  const sets = j.log.map(r => ({date:normStamp(r[0]).slice(0,10), ...rowCodes(String(r[12] ?? ''), r[1], r[2]), setNo:parseInt(r[3], 10),
-      kg:String(r[4] ?? ''), v:String(r[5] ?? ''), l:String(r[6] ?? ''), r:String(r[7] ?? ''), rir:String(r[9] ?? ''), rest:String(r[10] ?? ''), at:r[11], id:String(r[12] ?? '')}))
-    .filter(x => x.id && x.type && x.exId && x.setNo > 0 && /^\d{4}-\d\d-\d\d$/.test(x.date) && !known.has(x.id) && !pendingDel.has(x.id) && x.date+'_'+x.type !== busyKey)
-    .sort((a,b) => a.setNo - b.setNo);
+  const inSheet = new Map(); // id → dòng trên Sheet; null là dòng app không đọc được, vẫn tính là còn
+  for (const r of j.log) {
+    const id = String(r[12] ?? ''); if (!id || inSheet.has(id)) continue;
+    const x = {date:normStamp(r[0]).slice(0,10), ...rowCodes(id, r[1], r[2]), setNo:parseInt(r[3], 10),
+      kg:String(r[4] ?? ''), v:String(r[5] ?? ''), l:String(r[6] ?? ''), r:String(r[7] ?? ''), rir:String(r[9] ?? ''), rest:String(r[10] ?? ''), at:r[11], id};
+    inSheet.set(id, x.type && x.exId && x.setNo > 0 && /^\d{4}-\d\d-\d\d$/.test(x.date) ? x : null);
+  }
+  // Set máy đã có: Sheet xoá hoặc đổi ngày thì bỏ khỏi buổi này, còn lại chép số theo Sheet
+  const known = new Set(), cleared = new Set();
+  for (const s of Object.values(S.sessions)) for (const [exId, rows] of Object.entries(s.sets)) for (const row of rows) {
+    const x = inSheet.get(row.id);
+    if (s.key === busyKey || pending.has(row.id) || x === null) { known.add(row.id); continue; }
+    if (x && x.date === s.date && x.type === s.type && x.exId === exId) {
+      known.add(row.id);
+      if (!row.done) { row.done = s.touched = changed = true; row.doneAt = parseStamp(x.at) || parseStamp(x.date); }
+      if (copyCells(row, x)) changed = true;
+    } else if (row.done) {
+      Object.assign(row, {id:`${uid()}_${s.type}_${exId}`, done:false, doneAt:0, rest:'', rir:''});
+      cleared.add(s); changed = true;
+    }
+  }
+  const sets = [...inSheet.values()].filter(x => x && !known.has(x.id) && !pending.has(x.id) && x.date+'_'+x.type !== busyKey).sort((a,b) => a.setNo - b.setNo);
   const pads = new Map();
   for (const x of sets) {
     const day = DAYS[x.type], s = getS(x.date, x.type);
@@ -1859,7 +1890,7 @@ function mergeRemote(j){
     else if (!list[i].done) list[i] = row; // thay hàng còn trống
     else { const k = list.findIndex(r => !r.done); if (k >= 0) list[k] = row; else list.push(row); }
     if (!s.startedAt || row.doneAt < s.startedAt) s.startedAt = row.doneAt;
-    s.touched = true; known.add(x.id); changed = true;
+    s.touched = true; changed = true;
     pads.set(s.key + '|' + ex.id, {s, ex, day});
   }
   // đủ số set theo giáo án; set chưa làm điền sẵn theo set đã làm trong buổi
@@ -1869,16 +1900,27 @@ function mergeRemote(j){
     while (list.length < n) list.push(newRow(s.type, ex, {rows:done}, list.length));
   }
   // Sessions: [Ngày, Buổi, Bắt đầu, Kết thúc, Thời lượng, Số set, Khởi động, Ghi chú, Cập nhật, id]
+  const sec = t => Math.floor((t || 0) / 1000), warmed = s => (s.warmup || []).filter(Boolean).length, seen = new Set();
   for (const r of j.sessions) {
     const key = String(r[9] ?? ''), m = /^(\d{4}-\d\d-\d\d)_([A-Z]+)$/.exec(key);
-    if (!m || !DAYS[m[2]] || pendingSes.has(key) || key === busyKey) continue;
-    const s = getS(m[1], m[2]);
-    const st = parseStamp(r[2]), en = parseStamp(r[3]), note = String(r[7] ?? ''), w = parseWarm(r[6]);
-    if (st && !s.startedAt) { s.startedAt = st; s.touched = changed = true; }
-    if (en && !s.finishedAt) { s.finishedAt = en; s.touched = changed = true; }
-    if (note && !s.note) { s.note = note; s.touched = changed = true; }
-    if (w > 0 && !(s.warmup || []).some(Boolean)) { s.warmup = WARMUP.map((_, i) => i < w); s.touched = changed = true; }
+    if (!m || !DAYS[m[2]] || seen.has(key)) continue;
+    seen.add(key);
+    if (pendingSes.has(key) || key === busyKey) continue;
+    const s = getS(m[1], m[2]), set = (k, v) => { s[k] = v; s.touched = changed = true; };
+    const near = t => { const d = t ? diffDays(s.date, ymd(new Date(t))) : -1; return d === 0 || d === 1; }; // giờ gõ sai kiểu thì bỏ qua
+    const st = parseStamp(r[2]), en = parseStamp(r[3]), noEnd = String(r[3] ?? '').trim() === '', note = String(r[7] ?? '').trim(), w = parseWarm(r[6]);
+    if (near(st) && sec(st) !== sec(s.startedAt)) set('startedAt', st);
+    if (noEnd ? s.finishedAt : near(en) && sec(en) !== sec(s.finishedAt)) set('finishedAt', noEnd ? 0 : en);
+    if (note !== (s.note || '').trim() && !(s.note && /^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(note))) set('note', note);
+    if ((w > 0 || /^0\//.test(normStamp(r[6]))) && w !== warmed(s)) set('warmup', WARMUP.map((_, i) => i < w));
   }
+  // Buổi đã gửi mà Sheet không còn dòng: bỏ giờ kết thúc, ghi chú, khởi động. Chưa ghi set nào (mới tick khởi động) thì chưa gửi, để yên
+  for (const s of Object.values(S.sessions)) {
+    if (!s.touched || seen.has(s.key) || pendingSes.has(s.key) || s.key === busyKey || !(s.startedAt || s.finishedAt || s.note)) continue;
+    if (Object.values(s.sets).flat().some(r => pending.has(r.id))) continue;
+    if (s.finishedAt || s.note || warmed(s)) { Object.assign(s, {finishedAt:0, note:'', warmup:[]}); cleared.add(s); changed = true; }
+  }
+  for (const s of cleared) if (!countDone(s) && !s.finishedAt && !s.note && !warmed(s)) { s.startedAt = 0; s.touched = false; } // không còn gì: coi như chưa tập
   return changed;
 }
 function refreshAfterPull(){
