@@ -1030,10 +1030,12 @@ function renderPt(){
     + (inWk.filter(v => v.x.date === sel).map(row).join('') || `<p class="small muted">${sel ? ptDay(sel) + ': PT không có buổi nào.' : 'Chưa có lịch cho tuần này.'}</p>`);
   if (el.ptHtml !== html) el.innerHTML = el.ptHtml = html; // không đổi thì để yên, tránh mất lượt bấm khi tự cập nhật
 }
-// Chạy mỗi 30 giây khi app đang mở: tăng số phút, và tải lại lịch mỗi 2 phút nếu hôm nay PT có buổi
+// Chạy mỗi 30 giây khi app đang mở: tăng số phút, và tải lại lịch mỗi 2 phút nếu hôm nay PT có buổi,
+// mỗi 5 phút nếu chưa có (PT có thể tập ngoài lịch)
 function ptTick(){
   renderPt();
-  if (Date.now() - lastPt > 110e3 && S.pt.some(x => x.date === today() || ptView(x).run === 'on')) pull(true, true);
+  const busy = S.pt.some(x => x.date === today() || ptView(x).run === 'on');
+  if (Date.now() - lastPt > (busy ? 110e3 : 290e3)) pull(true, true);
 }
 let askKey = '';
 const ptByKey = k => S.pt.find(x => ptKey(x) === k);
