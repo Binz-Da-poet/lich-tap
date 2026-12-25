@@ -139,7 +139,7 @@ details.warm > .small{padding-bottom:14px}
 .wn{flex:1;min-width:0;font-weight:600}
 .wn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
 .wthumb{position:relative;flex:none;width:64px;height:64px;border:none;padding:0;border-radius:16px;overflow:hidden;background:var(--pic)}
-.wthumb img,.wthumb canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wthumb::after{content:"⤢";position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;display:grid;place-items:center}
 .checks input{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;margin:0;display:grid;place-items:center;transition:all .15s}
 .checks input:checked{background:var(--ok);border-color:var(--ok)}
@@ -168,8 +168,13 @@ details.warm > .small{padding-bottom:14px}
 .ex.complete .go{display:none}
 .ex-actions + .demo{margin-top:14px}
 
-.demo{position:relative;border-radius:18px;overflow:hidden;background:var(--pic);aspect-ratio:3/2;cursor:zoom-in}
-.demo canvas{position:absolute;inset:0;width:100%;height:100%}
+.demo{position:relative;border-radius:18px;overflow:hidden;background:#2b242e;aspect-ratio:1;cursor:zoom-in}
+.demo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.demo video.on{opacity:1}
+.beat{position:absolute;left:12px;bottom:12px;padding:6px 12px;border-radius:999px;background:rgba(18,16,19,.62);color:#fff;font-size:14px;font-weight:600;pointer-events:none}
+.beat:empty{display:none}
+.ex .demo .beat{bottom:auto;top:12px}
+.wthumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .demo.miss::after{content:"Chưa tải được hình";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600}
 .poses{display:flex;gap:8px;padding:12px 18px 0}
 .poses button{flex:1;min-height:44px;border:none;border-radius:14px;background:var(--fill);color:var(--muted);font-size:15px;font-weight:600}
@@ -264,7 +269,7 @@ html.focusing,html.focusing body{overflow:hidden}
 .fht .jp{font-size:13px;line-height:1.35}
 .fgoal{font-size:15px;margin-top:2px}
 .fthumb{width:88px;height:88px;border-radius:20px}
-.fthumb canvas{object-position:50% 20%} /* ô thấp: cắt phần dưới (đã có nhãn che), giữ lại đầu */
+.fthumb:has(video){background:#2b242e}
 .fthumb::after{content:"Cách tập";left:0;right:0;bottom:0;width:auto;height:26px;border-radius:0;font-size:13px;font-weight:600}
 .focus .last{margin:8px 2px 0;font-size:14px}
 .last .up{display:block;color:var(--ok);font-weight:600}
@@ -332,6 +337,8 @@ html.focusing,html.focusing body{overflow:hidden}
 .wide{width:100%}
 /* máy cao: ảnh cách tập giãn vừa khít chỗ trống, đẩy ô nhập xuống gần ngón cái */
 @media (min-height:760px){.fhead{flex:1 1 auto;max-height:370px;flex-direction:column;align-items:stretch}.fht{flex:none}.fthumb{width:100%;height:auto;flex:1 1 104px;min-height:104px}}
+/* ô rộng: hiện trọn khung vuông của video, hai mép tan vào nền */
+@media (min-height:760px){.fthumb video{object-fit:contain;-webkit-mask:linear-gradient(90deg,#0000 calc(50% - 50cqh),#000 calc(50% - 36cqh),#000 calc(50% + 36cqh),#0000 calc(50% + 50cqh));mask:linear-gradient(90deg,#0000 calc(50% - 50cqh),#000 calc(50% - 36cqh),#000 calc(50% + 36cqh),#0000 calc(50% + 50cqh))}.fthumb:has(video){container-type:size}}
 @media (max-height:759px){.fthumb{width:72px;height:72px}.factions{padding-top:8px}.medal{width:72px;height:72px}.resting .last,.moved .linkbtn{display:none}.fbody:not(.resting) .fthumb{width:100px;height:100px}.fht h2{font-size:20px}.fht .jp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 /* ---------- onboarding ---------- */
@@ -466,7 +473,7 @@ const MUSCLE = {
 
 // kind: load = tạ + reps | bw = chỉ reps | time = giây | task = phút
 // rest: c = bài chính | i = bài phụ | p = khởi động nhẹ (30s)
-// img: có hình 3D img/<id>.webp + <id>-t.webp | m: nhóm cơ {p: chính, s: phụ}
+// img: có video 3D vid/<id>-1.mp4, -2.mp4 + ảnh nhỏ img/<id>-t.webp | m: nhóm cơ {p: chính, s: phụ}
 // at: tên máy ghi ở phòng FIT PLACE24 博多駅南店 | alt: bài thay thế khi máy bận
 const EX = {
   hipthrust:{name:'Machine Hip Thrust',jp:'ヒップスラスト',kind:'load',rest:'c',start:'Mức nhẹ nhất của máy',yt:'machine hip thrust form',img:1,
@@ -853,11 +860,10 @@ function canUp(ex, last, ph){
     return reps >= ex.target && (r.rir === '' || Number(r.rir) >= 2);
   });
 }
-const picHTML = ex => `<canvas data-pic="${ex.id}" width="${PIC.w}" height="${PIC.h}" role="img" aria-label="Hình động: ${esc(ex.name)}"></canvas>`;
+const vidHTML = (ex, k = 1, on = true) => `<video data-vid="${ex.id}" data-cam="${k}"${on ? ' class="on"' : ''} src="vid/${ex.id}-${k}.mp4" poster="vid/${ex.id}-${k}.webp" muted loop playsinline disablepictureinpicture disableremoteplayback preload="${on ? 'metadata' : 'none'}" aria-label="Video 3D: ${esc(ex.name)}"></video>`;
 const thumbHTML = id => `<img src="img/${id}-t.webp" alt="" loading="lazy" decoding="async">`;
-function demoHTML(ex){
-  if (ex.img) return `<div class="demo" data-zoom="${ex.id}">${picHTML(ex)}<span class="tag">⤢ Phóng to</span></div>`;
-  return '';
+function demoHTML(ex, big){
+  return !VID[ex.id] ? '' : `<div class="demo vid" data-zoom="${ex.id}">${vidHTML(ex)}${big ? vidHTML(ex, 2, false) : ''}<span class="beat" aria-hidden="true"></span>${big ? '' : '<span class="tag">⤢ Phóng to</span>'}</div>`;
 }
 function musclesHTML(ex){
   if (!ex.m) return '';
@@ -1162,87 +1168,129 @@ function rollDay(){
   seenDay = t;
 }
 
-/* ============================== HÌNH 3D ============================== */
-// img/<id>.webp: 16 khung 720×480 xếp dọc, từ tư thế đầu tới tư thế cuối | img/<id>-t.webp: ảnh vuông nhỏ
-const PIC = {n:16, w:720, h:480, go:1300, stay:800, walk:1200}; // go, stay, walk: ms
-const LOOPS = new Set(['treadmill']); // chạy vòng, không có hai đầu
-const strips = new Map(); // id → {img, ok, bad}. Mỗi dải mở ra khoảng 22 MB nên chỉ giữ 3 dải gần nhất
-const shown = new Set();  // khung vẽ đang nằm trong màn hình
+/* ============================== VIDEO 3D ============================== */
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let held = null, picStart = 0, playing = 0; // held: tư thế đang giữ trong hộp Cách tập (0, 1 hoặc null)
+let held = null; // tư thế đang giữ trong hộp Cách tập (0, 1 hoặc null)
 
-const canvasesOf = id => document.querySelectorAll(`canvas[data-pic="${id}"]`);
-function stripOf(id){
-  let p = strips.get(id);
-  if (p) { strips.delete(id); strips.set(id, p); return p; } // vừa dùng: đưa xuống cuối hàng
-  p = {img: new Image(), ok: false, bad: false};
-  strips.set(id, p);
-  const inView = new Set([...shown].map(c => c.dataset.pic));
-  for (const k of strips.keys()) { if (strips.size <= 3) break; if (k !== id && !inView.has(k)) strips.delete(k); }
-  const mark = () => canvasesOf(id).forEach(c => c.parentNode.classList.toggle('miss', p.bad));
-  p.img.onload = () => p.img.decode().catch(() => {}).then(() => { p.ok = true; mark(); });
-  p.img.onerror = () => { p.bad = true; mark(); };
-  p.img.src = `img/${id}.webp`;
-  return p;
+// vid/<id>-1.mp4 và -2.mp4: video 3D 960×960, hai góc quay, cùng một nhịp; <id>-1.webp, -2.webp: ảnh chờ (khung đầu).
+// Nhịp (giây): lead đứng yên ở tư thế đầu → go tới tư thế cuối → hold giữ → back trở về. say: chữ hiện lúc go, hold, back.
+// loop: đi vòng liên tục, không có hai đầu. Ảnh vuông nhỏ trong danh sách: img/<id>-t.webp.
+// Thêm bài thì thêm cả tên vào EXS trong sw.js. Video dựng theo đúng bảng này, đổi số thì phải ghép lại video.
+const VID = {
+  hipthrust:{lead:.4, go:1, hold:1, back:2, say:['Đẩy bằng gót chân','Siết mông 1 giây','Hạ chậm 2 giây']},
+  legpress:{lead:.4, go:1, hold:.5, back:2, say:['Đẩy ra, lưng áp ghế','Không khóa cứng gối','Hạ chậm 2 giây']},
+  latpd:{lead:.4, go:1, hold:.5, back:2, say:['Kéo về ngực trên','Ép bả vai xuống','Lên chậm 2 giây']},
+  chest:{lead:.4, go:1, hold:.5, back:2, say:['Đẩy ra','Không khóa khuỷu','Về chậm 2 giây']},
+  sacr:{lead:.4, go:1, hold:1, back:2, say:['Kéo khuỷu về phía hông','Ép bả vai 1 giây','Duỗi chậm 2 giây']},
+  latraise:{lead:.4, go:1, hold:.5, back:2, say:['Nâng tới ngang vai','Không nhún vai','Hạ chậm 2 giây']},
+  deadbug:{lead:.4, go:2, hold:.5, back:2, say:['Duỗi chậm, thở ra','Thắt lưng sát sàn','Thu về chậm']},
+  rdl:{lead:.4, go:2, hold:.5, back:1, say:['Đẩy hông ra sau','Lưng thẳng, căng đùi sau','Siết mông đứng lên']},
+  goblet:{lead:.4, go:2, hold:.5, back:1, say:['Hạ chậm 2 giây','Ngực mở, gót chạm sàn','Đứng lên']},
+  legcurl:{lead:.4, go:1, hold:1, back:2, say:['Cuộn xuống hết biên độ','Giữ 1 giây','Về chậm 2 giây']},
+  abduct:{lead:.4, go:1, hold:1, back:2, say:['Mở chân ra','Giữ 1 giây','Khép chậm 2 giây']},
+  split:{lead:.4, go:2, hold:.5, back:1, say:['Hạ thẳng xuống','Gối sau gần chạm sàn','Đứng lên']},
+  facepull:{lead:.4, go:1, hold:1, back:2, say:['Kéo về mặt, khuỷu cao','Ép vai sau 1 giây','Về chậm 2 giây']},
+  calf:{lead:.4, go:1, hold:1, back:2, say:['Nhón lên cao nhất','Giữ 1 giây','Hạ chậm 2 giây']},
+  pallof:{lead:.4, go:1, hold:2, back:1, say:['Đẩy thẳng tay ra','Giữ 2 giây, không xoay','Thu về trước ngực']},
+  seatedrow:{lead:.4, go:1, hold:.5, back:2, say:['Kéo về bụng','Ép hai bả vai','Duỗi chậm 2 giây']},
+  incline:{lead:.4, go:1, hold:.5, back:2, say:['Đẩy lên','Không khóa khuỷu','Hạ chậm 2 giây']},
+  salat:{lead:.4, go:1, hold:.5, back:2, say:['Kéo khuỷu xuống hông','Siết cơ lưng xô','Lên chậm 2 giây']},
+  revfly:{lead:.4, go:1, hold:.5, back:2, say:['Mở tay ra sau','Không nhún vai','Về chậm 2 giây']},
+  cablelat:{lead:.4, go:1, hold:.5, back:2, say:['Nâng tới ngang vai','Không nhún vai','Hạ chậm 2 giây']},
+  sideplank:{lead:.4, go:1, hold:3, back:1, say:['Đẩy hông lên','Giữ, siết bụng và mông','Hạ hông xuống']},
+  treadmill:{loop:4, say:'Đứng thẳng, vung tay tự nhiên'},
+  catcow:{lead:.4, go:2, hold:.5, back:2, say:['Thở ra, cong lưng lên','Cằm hướng về ngực','Hít vào, võng lưng xuống']},
+  thoracic:{lead:.5, go:2, hold:.5, back:2, say:['Thở ra, xoay sang trái','Hông giữ yên','Đổi bên, xoay sang phải']},
+  glutebridge:{lead:.4, go:1, hold:1, back:2, say:['Đẩy gót, nâng hông','Siết mông 1 giây','Hạ chậm 2 giây']},
+  bwsquat:{lead:.4, go:2, hold:.5, back:1, say:['Ngồi xuống, hông ra sau','Lưng thẳng','Đứng lên bằng cả bàn chân']},
+};
+const seen = new Set(); // video đang nằm trong màn hình
+let slow = false, beating = 0;
+const zoomVid = () => $('#zoom video.on');
+const poseAt = (id, k) => { const v = VID[id]; return v.loop ? 0 : k ? v.lead + v.go + v.hold / 2 : v.lead / 2; };
+function beatOf(id, t){
+  const v = VID[id]; if (v.loop) return v.say;
+  const i = [v.lead, v.go, v.hold, v.back].findIndex(d => (t -= d) < 0);
+  return i > 0 ? v.say[i-1] : '';
 }
-function frameAt(id, ms, hold){
-  const {n, go, stay, walk} = PIC, loop = LOOPS.has(id);
-  if (hold !== null) return hold ? n-1 : 0;
-  if (calm.matches) return loop ? 0 : n-1;
-  if (loop) return Math.floor(Math.max(0, ms) / walk * n) % n;
-  const t = ms % (2*(stay+go)), p = t < stay ? 0 : t < stay+go ? (t-stay)/go : t < 2*stay+go ? 1 : 1-(t-2*stay-go)/go;
-  return Math.round((1 - Math.cos(p*Math.PI)) / 2 * (n-1));
+// Chỉ phát video đang nhìn thấy; bị màn khác che, đang giữ tư thế hoặc máy bật giảm chuyển động thì dừng
+function syncVids(){
+  const top = $('#zoom').open ? $('#zoom') : F.open ? $('#focus') : null;
+  for (const v of seen) if (!v.isConnected) seen.delete(v);
+  document.querySelectorAll('video[data-vid]').forEach(v => {
+    const z = !!v.closest('#zoom');
+    if (calm.matches && !z) { if (v.readyState && !v.currentTime) v.currentTime = poseAt(v.dataset.vid, 1); v.pause(); return; }
+    if (seen.has(v) && v.classList.contains('on') && !document.hidden && (!top || top.contains(v)) && !(z && held !== null)) {
+      v.playbackRate = z && slow ? .5 : 1;
+      if (v.paused) v.play().catch(() => {}); // iPhone tiết kiệm pin: chỉ hiện ảnh chờ, bấm vào ảnh mới phát
+    } else v.pause();
+  });
+  if (!beating) beating = requestAnimationFrame(beat);
 }
-function paint(c, ms){
-  const id = c.dataset.pic, p = stripOf(id), z = !!c.closest('#zoom');
-  if (!p.ok) return;
-  const f = frameAt(id, z ? ms - picStart : ms, z ? held : null);
-  if (c.frame === f) return;
-  c.frame = f;
-  c.getContext('2d').drawImage(p.img, 0, f*PIC.h, PIC.w, PIC.h, 0, 0, PIC.w, PIC.h);
-  if (z) document.querySelectorAll('.poses button').forEach((b, i) => b.classList.toggle('on', i === Number(f >= PIC.n/2)));
+function beat(){
+  let any = false;
+  for (const v of seen) {
+    const b = v.classList.contains('on') && v.parentNode && v.parentNode.querySelector('.beat'); if (!b) continue;
+    any = any || !v.paused;
+    const s = beatOf(v.dataset.vid, v.currentTime); if (b.textContent !== s) b.textContent = s;
+    if (v.closest('#zoom')) { const m = VID[v.dataset.vid], far = v.currentTime > m.lead + m.go / 2 && v.currentTime < m.lead + m.go + m.hold + m.back / 2; document.querySelectorAll('.poses [data-hold]').forEach((e, i) => e.classList.toggle('on', i === Number(far))); }
+  }
+  beating = any ? requestAnimationFrame(beat) : 0;
 }
-function play(ms){
-  const top = $('#zoom').open ? $('#zoom') : F.open ? $('#focus') : null; // bị màn khác che thì không vẽ
-  for (const c of shown) if (!c.isConnected) shown.delete(c); else if (!top || top.contains(c)) paint(c, ms);
-  playing = shown.size ? requestAnimationFrame(play) : 0;
-}
-const seer = new IntersectionObserver(list => {
-  for (const e of list) if (e.isIntersecting) shown.add(e.target); else shown.delete(e.target);
-  if (shown.size && !playing) playing = requestAnimationFrame(play);
+const vidSeer = new IntersectionObserver(list => {
+  for (const e of list) if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target);
+  syncVids();
 });
-// Gọi sau mỗi lần dựng lại màn hình. Dải đã có sẵn thì vẽ ngay để hình không chớp.
+// Đổi góc quay: video kia chạy tiếp đúng nhịp, có hình rồi mới hiện nên không chớp
+function turnCam(k){
+  const old = zoomVid(), v = $(`#zoom video[data-cam="${k}"]`); if (!v || v === old) return;
+  document.querySelectorAll('[data-cam-to]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.camTo === String(k))));
+  const show = () => {
+    if ($(`[data-cam-to="${k}"]`)?.getAttribute('aria-pressed') !== 'true') return; // đã bấm sang góc khác
+    document.querySelectorAll('#zoom video').forEach(o => o.classList.toggle('on', o === v)); syncVids();
+  };
+  const go = () => { v.addEventListener('seeked', show, {once:true}); v.currentTime = zoomVid().currentTime + .001; };
+  if (v.readyState >= 1) go(); else { v.preload = 'auto'; v.addEventListener('loadedmetadata', go, {once:true}); v.load(); }
+}
+
+// Gọi sau mỗi lần dựng lại màn hình
 function showPics(root){
-  root.querySelectorAll('canvas[data-pic]').forEach(c => {
-    const p = strips.get(c.dataset.pic);
-    if (p && p.ok) paint(c, performance.now());
-    c.parentNode.classList.toggle('miss', !!p && p.bad);
-    seer.observe(c);
+  root.querySelectorAll('video[data-vid]').forEach(v => {
+    v.muted = true; // iPhone chỉ cho tự phát khi đã tắt tiếng
+    if (!v.dataset.ready) { v.dataset.ready = '1'; v.addEventListener('loadedmetadata', syncVids); v.addEventListener('error', () => v.parentNode && v.parentNode.classList.add('miss')); }
+    vidSeer.observe(v);
   });
 }
 function holdPose(k){
-  if (held === k) { held = null; picStart = performance.now() - (k ? PIC.stay + PIC.go : 0); } // chạy tiếp từ tư thế đang giữ
-  else held = k;
-  document.querySelectorAll('.poses button').forEach((b, i) => b.setAttribute('aria-pressed', String(held === i)));
+  held = held === k ? null : k; // bấm lần nữa: chạy tiếp từ tư thế đang giữ
+  document.querySelectorAll('.poses [data-hold]').forEach((b, i) => b.setAttribute('aria-pressed', String(held === i)));
+  const v = zoomVid();
+  if (v) { if (held !== null) { v.pause(); v.currentTime = poseAt(v.dataset.vid, held); } syncVids(); if (!beating) beating = requestAnimationFrame(beat); }
 }
-addEventListener('online', () => { for (const [id, p] of strips) if (p.bad) strips.delete(id); });
+addEventListener('online', () => document.querySelectorAll('.demo.miss video, .fthumb.miss video').forEach(v => { v.parentNode.classList.remove('miss'); v.load(); })); // có mạng lại: thử tải lại
 
 /* ============================== PHÓNG TO ============================== */
 function openZoom(exId){
   const ex = cur.exs.find(x => x.id === exId) || Object.assign({id:exId}, EX[exId]);
-  held = null; picStart = performance.now();
-  for (const [id, p] of strips) if (p.bad) strips.delete(id); // lần trước chưa tải được thì thử lại
-  $('#zoomBody').innerHTML = `${demoHTML(ex).replace(/<span class="tag">.*?<\/span>/, '')}
-    ${LOOPS.has(exId) ? '' : '<div class="poses" role="group" aria-label="Giữ tư thế"><button data-hold="0" aria-pressed="false">1 Bắt đầu</button><button data-hold="1" aria-pressed="false">2 Kết thúc</button></div>'}
+  held = null; slow = false;
+  $('#zoomBody').innerHTML = `${demoHTML(ex, true).replace(/<span class="tag">.*?<\/span>/, '')}
+    ${VID[exId] ? '<div class="poses" role="group" aria-label="Góc quay và tốc độ"><button data-cam-to="1" aria-pressed="true">Góc 1</button><button data-cam-to="2" aria-pressed="false">Góc 2</button><button data-slow aria-pressed="false">Chậm 0.5×</button></div>' : ''}
+    ${!VID[exId] || VID[exId].loop ? '' : '<div class="poses" role="group" aria-label="Giữ tư thế"><button data-hold="0" aria-pressed="false">Tư thế đầu</button><button data-hold="1" aria-pressed="false">Tư thế cuối</button></div>'}
     <div class="zin"><div class="zhead"><div><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div></div>
       <button class="iconbtn" id="zoomClose" aria-label="Đóng">✕</button></div>
       ${ex.note ? `<div class="imgnote">${esc(ex.note)}</div>` : ''}
       ${gymHTML(ex)}
       ${howHTML(ex, true)}${musclesHTML(ex)}
-      <p class="src">Hình 3D: Microsoft Rocketbox, <a href="img/LICENSE-Rocketbox.txt" target="_blank" rel="noopener">giấy phép MIT</a></p></div>`;
+      <p class="src">Video 3D dựng bằng Blender. Người mẫu: MakeHuman, giấy phép CC0</p></div>`;
   $('#zoom').showModal(); showPics($('#zoom'));
 }
-$('#zoom').addEventListener('click', e => { const h = e.target.closest('[data-hold]'); if (h) holdPose(Number(h.dataset.hold)); if (e.target.id === 'zoomClose' || e.target === $('#zoom')) $('#zoom').close(); });
+$('#zoom').addEventListener('close', syncVids);
+$('#zoom').addEventListener('click', e => {
+  const cam = e.target.closest('[data-cam-to]'), sl = e.target.closest('[data-slow]');
+  if (cam) turnCam(Number(cam.dataset.camTo));
+  if (sl) { slow = !slow; sl.setAttribute('aria-pressed', String(slow)); if (held !== null) holdPose(held); syncVids(); }
+  if (e.target.closest('.demo.vid') && held === null) syncVids(); // máy chặn tự phát: chạm vào hình để phát
+  const h = e.target.closest('[data-hold]'); if (h) holdPose(Number(h.dataset.hold)); if (e.target.id === 'zoomClose' || e.target === $('#zoom')) $('#zoom').close(); });
 
 /* ============================== SỰ KIỆN ============================== */
 let saveT = null;
@@ -1461,7 +1509,9 @@ function renderFocus(){
   }).join('');
   const top = `<div class="ftop"><button class="fclose" data-f-act="close" aria-label="Về danh sách bài">✕</button>
     <div class="fprog"><div class="segs">${segs}</div><div class="flabel">${esc(where)}</div></div></div>`;
+  const keep = $('#focus video');
   $('#focus').innerHTML = top + `<div class="fbody${F.phase === 'rest' ? ' resting' + (moved() ? ' moved' : '') : ''}">${at ? focusSetHTML(at) : focusDoneHTML()}</div>`;
+  const nv = $('#focus video'); if (keep && nv && keep.dataset.vid === nv.dataset.vid) nv.replaceWith(keep);
   showPics($('#focus'));
   $('#focus').scrollTop = 0;
   syncSend();
@@ -1483,7 +1533,7 @@ function focusSetHTML({ex, i}){
     ? [['l', side + 'trái', `Bên trái (${unit})`, 'numeric', vStep], ['r', side + 'phải', `Bên phải (${unit})`, 'numeric', vStep]]
     : [['v', unit, unit === 'reps' ? 'Số reps' : `Thời gian (${unit})`, 'numeric', vStep]])];
   // tên máy chỉ cần lúc đi tới máy; máy thay thế, cách tập và nhóm cơ nằm trong ảnh phóng to
-  let h = `<div class="fhead"><button class="wthumb fthumb" data-zoom="${ex.id}" aria-label="Xem cách tập ${esc(ex.name)}">${picHTML(ex)}</button>
+  let h = `<div class="fhead"><button class="wthumb fthumb" data-zoom="${ex.id}" aria-label="Xem cách tập ${esc(ex.name)}">${VID[ex.id] ? vidHTML(ex) : ''}</button>
     <div class="fht"><h2>${esc(ex.name)}</h2><div class="jp">${i === 0 && ex.at ? 'Máy: ' + esc(ex.at) : esc(ex.jp)}</div>
     <div class="fgoal">Mục tiêu <b>${esc(targetText(ex))}</b></div></div></div>`;
   if (lr) h += `<div class="last">Lần trước (${dm(last.date)}): <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}${i === 0 && !edit && canUp(ex, last, ph) ? '<span class="up">Thử tăng tạ nhẹ</span>' : ''}</div>`;
@@ -1789,6 +1839,7 @@ async function keepAwake(){
 function releaseAwake(){ try { if (wakeLock) wakeLock.release(); } catch(e) {} wakeLock = null; }
 
 document.addEventListener('visibilitychange', () => {
+  syncVids();
   if (document.hidden) { save(); flush(); return; } // gửi ngay, không chờ lần mở app sau
   rollDay();
   tickRest();
@@ -2020,9 +2071,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     if (!fresh || document.hidden || F.open || T.start || syncing || isEditing() || document.querySelector('dialog[open]') || !$('#onb').hidden) return;
     fresh = false; save(); location.reload();
   };
-  sw.addEventListener('controllerchange', () => { fresh = had; had = true; swap(); }); // lần đầu cài thì không tải lại
-  document.addEventListener('visibilitychange', () => { if (document.hidden) return; swap(); if (reg) reg.update().catch(() => {}); });
-  sw.register('sw.js').then(r => { reg = r; }).catch(() => {});
+  const fill = () => sw.ready.then(r => r.active && r.active.postMessage('clips')).catch(() => {}); // cất dần video để xem khi mất mạng
+  sw.addEventListener('controllerchange', () => { fresh = had; had = true; swap(); fill(); }); // lần đầu cài thì không tải lại
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; swap(); fill(); if (reg) reg.update().catch(() => {}); });
+  sw.register('sw.js').then(r => { reg = r; fill(); }).catch(() => {});
 }
 </script>
 </body>
