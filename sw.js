@@ -1,66 +1,19 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Mỗi lần đưa bản mới lên mạng đều phải tăng số phiên bản CACHE: app đang mở nhờ đó mới biết để đổi.
-const CACHE = 'lichtap-v10';
+const CACHE = 'lichtap-v11';
 const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bvp-400-viet.woff2', './fonts/bvp-400-latin.woff2',
   './fonts/bvp-600-viet.woff2', './fonts/bvp-600-latin.woff2',
   './fonts/bvp-700-viet.woff2', './fonts/bvp-700-latin.woff2',
 ];
+// mỗi bài hai file: dải hình động và ảnh vuông nhỏ
 const IMAGES = [
-  './img/treadmill-0.jpg',
-  './img/treadmill-1.jpg',
-  './img/catcow-0.jpg',
-  './img/catcow-1.jpg',
-  './img/thoracic-0.jpg',
-  './img/thoracic-1.jpg',
-  './img/glutebridge-0.jpg',
-  './img/glutebridge-1.jpg',
-  './img/bwsquat-0.jpg',
-  './img/bwsquat-1.jpg',
-  './img/abduct-0.jpg',
-  './img/abduct-1.jpg',
-  './img/cablelat-0.jpg',
-  './img/cablelat-1.jpg',
-  './img/calf-0.jpg',
-  './img/calf-1.jpg',
-  './img/chest-0.jpg',
-  './img/chest-1.jpg',
-  './img/deadbug-0.jpg',
-  './img/deadbug-1.jpg',
-  './img/facepull-0.jpg',
-  './img/facepull-1.jpg',
-  './img/goblet-0.jpg',
-  './img/goblet-1.jpg',
-  './img/hipthrust-0.jpg',
-  './img/hipthrust-1.jpg',
-  './img/incline-0.jpg',
-  './img/incline-1.jpg',
-  './img/latpd-0.jpg',
-  './img/latpd-1.jpg',
-  './img/latraise-0.jpg',
-  './img/latraise-1.jpg',
-  './img/legcurl-0.jpg',
-  './img/legcurl-1.jpg',
-  './img/legpress-0.jpg',
-  './img/legpress-1.jpg',
-  './img/pallof-0.jpg',
-  './img/pallof-1.jpg',
-  './img/rdl-0.jpg',
-  './img/rdl-1.jpg',
-  './img/revfly-0.jpg',
-  './img/revfly-1.jpg',
-  './img/sacr-0.jpg',
-  './img/sacr-1.jpg',
-  './img/salat-0.jpg',
-  './img/salat-1.jpg',
-  './img/seatedrow-0.jpg',
-  './img/seatedrow-1.jpg',
-  './img/sideplank-0.jpg',
-  './img/sideplank-1.jpg',
-  './img/split-0.jpg',
-  './img/split-1.jpg',
-];
+  'treadmill', 'catcow', 'thoracic', 'glutebridge', 'bwsquat', 'abduct', 'cablelat',
+  'calf', 'chest', 'deadbug', 'facepull', 'goblet', 'hipthrust', 'incline',
+  'latpd', 'latraise', 'legcurl', 'legpress', 'pallof', 'rdl', 'revfly',
+  'sacr', 'salat', 'seatedrow', 'sideplank', 'split',
+].flatMap(id => [`./img/${id}-t.webp`, `./img/${id}.webp`]);
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {

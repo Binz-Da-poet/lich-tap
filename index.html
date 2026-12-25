@@ -21,7 +21,7 @@
 @font-face{font-family:"Be Vietnam Pro";font-weight:600;font-display:swap;src:url(fonts/bvp-600-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(fonts/bvp-700-viet.woff2) format("woff2");unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:"Be Vietnam Pro";font-weight:700;font-display:swap;src:url(fonts/bvp-700-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-:root{
+:root{--pic:#a48bb0;
   color-scheme:dark; /* luôn nền tối, không theo cài đặt của máy */
   --bg:#121013;--card:#1e1b20;--fill:#2c282f;--key:#403a44;--line:#353038;--ink:#f6f2f5;--muted:#b3a9b1;
   --acc:#f79bbd;--acc2:#8f5b70;--acc-soft:#3a2630;--ok:#8fd6ae;--ok-soft:#1e3328;--warn:#f3b673;--warn-soft:#33281a;
@@ -138,9 +138,8 @@ details.warm > .small{padding-bottom:14px}
 .wrow label{flex:1;min-width:0;display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer}
 .wn{flex:1;min-width:0;font-weight:600}
 .wn small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
-.wthumb{position:relative;flex:none;width:64px;height:64px;border:none;padding:0;border-radius:16px;overflow:hidden;background:#111}
-.wthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.wthumb img.b{animation:swap 2.6s infinite}
+.wthumb{position:relative;flex:none;width:64px;height:64px;border:none;padding:0;border-radius:16px;overflow:hidden;background:var(--pic)}
+.wthumb img,.wthumb canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .wthumb::after{content:"⤢";position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;display:grid;place-items:center}
 .checks input{-webkit-appearance:none;appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;margin:0;display:grid;place-items:center;transition:all .15s}
 .checks input:checked{background:var(--ok);border-color:var(--ok)}
@@ -169,10 +168,15 @@ details.warm > .small{padding-bottom:14px}
 .ex.complete .go{display:none}
 .ex-actions + .demo{margin-top:14px}
 
-.demo{position:relative;border-radius:18px;overflow:hidden;background:#111;aspect-ratio:3/2;cursor:zoom-in}
-.demo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.demo img.b{animation:swap 2.6s infinite}
-@keyframes swap{0%,38%{opacity:0}50%,88%{opacity:1}100%{opacity:0}}
+.demo{position:relative;border-radius:18px;overflow:hidden;background:var(--pic);aspect-ratio:3/2;cursor:zoom-in}
+.demo canvas{position:absolute;inset:0;width:100%;height:100%}
+.demo.miss::after{content:"Chưa tải được hình";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:600}
+.poses{display:flex;gap:8px;padding:12px 18px 0}
+.poses button{flex:1;min-height:44px;border:none;border-radius:14px;background:var(--fill);color:var(--muted);font-size:15px;font-weight:600}
+.poses button.on{color:var(--ink)}
+.poses button[aria-pressed=true]{background:var(--acc);color:var(--bg)}
+.src{font-size:12px;color:var(--muted);margin:14px 0 0}
+.src a{color:inherit}
 .tag{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
 .imgnote{font-size:12px;color:var(--muted);margin:6px 2px 0}
 .gym{font-size:13px;color:var(--muted);margin:10px 2px}
@@ -260,6 +264,7 @@ html.focusing,html.focusing body{overflow:hidden}
 .fht .jp{font-size:13px;line-height:1.35}
 .fgoal{font-size:15px;margin-top:2px}
 .fthumb{width:88px;height:88px;border-radius:20px}
+.fthumb canvas{object-position:50% 20%} /* ô thấp: cắt phần dưới (đã có nhãn che), giữ lại đầu */
 .fthumb::after{content:"Cách tập";left:0;right:0;bottom:0;width:auto;height:26px;border-radius:0;font-size:13px;font-weight:600}
 .focus .last{margin:8px 2px 0;font-size:14px}
 .last .up{display:block;color:var(--ok);font-weight:600}
@@ -394,7 +399,7 @@ dialog::backdrop{background:rgba(10,0,20,.55);-webkit-backdrop-filter:blur(4px);
 .zhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
 .zhead div{flex:1}
 .zhead h3{font-size:22px;font-weight:700}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.demo img.b,.wthumb img.b{animation-duration:5s!important}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -461,12 +466,12 @@ const MUSCLE = {
 
 // kind: load = tạ + reps | bw = chỉ reps | time = giây | task = phút
 // rest: c = bài chính | i = bài phụ | p = khởi động nhẹ (30s)
-// img: có ảnh img/<id>-0.jpg + -1.jpg | anim: hình động tự vẽ | m: nhóm cơ {p: chính, s: phụ}
+// img: có hình 3D img/<id>.webp + <id>-t.webp | m: nhóm cơ {p: chính, s: phụ}
 // at: tên máy ghi ở phòng FIT PLACE24 博多駅南店 | alt: bài thay thế khi máy bận
 const EX = {
   hipthrust:{name:'Machine Hip Thrust',jp:'ヒップスラスト',kind:'load',rest:'c',start:'Mức nhẹ nhất của máy',yt:'machine hip thrust form',img:1,
     at:'ヒップスラスト (1 máy)',alt:'Hip Thrust trên スミスマシン, thử thanh không trước',
-    note:'Ảnh minh họa dùng tạ đòn. Trên máy Hip Thrust động tác tương tự.',m:{p:['glutes'],s:['hamstrings','quads','glute_med']},
+    m:{p:['glutes'],s:['hamstrings','quads','glute_med']},
     cues:['Lưng trên tựa đệm, cằm hơi gập, mắt nhìn phía trước','Đẩy bằng gót chân, siết mông ở điểm cao nhất 1 giây','Không ưỡn thắt lưng khi lên cao']},
   legpress:{name:'Seated Leg Press',jp:'シーテッドレッグプレス',kind:'load',rest:'c',start:'20–40 kg',yt:'seated leg press form',img:1,
     at:'シーテッドレッグプレス (1 máy)',alt:'Goblet Squat',
@@ -494,7 +499,7 @@ const EX = {
     m:{p:['hamstrings','glutes'],s:['lowback']},
     cues:['Gối hơi chùng, đẩy hông ra sau','Tạ trượt sát đùi, lưng luôn thẳng','Dừng khi căng đùi sau rồi siết mông đứng lên']},
   goblet:{name:'Goblet Squat',jp:'ゴブレットスクワット',kind:'load',rest:'c',start:'4–6 kg',yt:'goblet squat form',img:1,
-    note:'Ảnh dùng kettlebell, có thể thay bằng 1 quả tạ đơn.',m:{p:['quads','glutes'],s:['adductors','abs']},
+    m:{p:['quads','glutes'],s:['adductors','abs']},
     cues:['Ôm tạ trước ngực, khuỷu hướng xuống','Ngồi xuống giữa hai gót, gối theo hướng mũi chân','Ngực mở, gót không nhấc khỏi sàn']},
   legcurl:{name:'Seated Leg Curl',jp:'シーテッドレッグカール',kind:'load',rest:'i',start:'10–15 kg',yt:'seated leg curl form',img:1,
     at:'シーテッドレッグカール (1 máy)',alt:'ライイングレッグカール (nằm sấp)',
@@ -512,7 +517,7 @@ const EX = {
     m:{p:['delt_r'],s:['midback','traps']},
     cues:['Ròng rọc ngang mắt, dùng tay cầm dây thừng','Kéo về phía mặt, tách hai đầu dây, khuỷu cao','Ép vai sau, giữ 1 giây']},
   calf:{name:'Standing Calf Raise',jp:'カーフレイズ',kind:'bw',rest:'i',start:'Bodyweight',yt:'standing calf raise form',img:1,
-    note:'Ảnh dùng máy. Giáo án làm không tạ trên bục.',m:{p:['calves'],s:[]},
+    m:{p:['calves'],s:[]},
     cues:['Đứng mép bục, tay vịn nhẹ','Nhón lên cao nhất, giữ 1 giây','Hạ chậm xuống hết biên độ']},
   pallof:{name:'Pallof Press',jp:'パロフプレス',kind:'load',uni:true,rest:'i',start:'2.5–5 kg',yt:'pallof press form',img:1,
     at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
@@ -535,7 +540,7 @@ const EX = {
     cues:['Ngực áp đệm, tay cầm ngang vai','Mở tay ra sau bằng vai sau, không nhún vai','Về chậm']},
   cablelat:{name:'Cable Lateral Raise',jp:'ケーブルサイドレイズ',kind:'load',rest:'i',start:'Mức nhẹ nhất (1.25–2.5 kg)',yt:'cable lateral raise form',img:1,
     at:'デュアルアジャスタブルプーリー (3 trụ cáp)',
-    note:'Ảnh: ngồi, hai tay. Có thể đứng và làm từng tay.',m:{p:['delt_s'],s:['traps']},
+    m:{p:['delt_s'],s:['traps']},
     cues:['Ròng rọc thấp, kéo chéo trước thân','Nâng tới ngang vai, không nhún vai','Ghi số reps mỗi tay']},
   sideplank:{name:'Side Plank',jp:'サイドプランク',kind:'time',uni:true,rest:'i',start:'Bodyweight',yt:'side plank form',img:1,
     note:'Người mới có thể quỳ gối dưới chạm sàn.',m:{p:['obliques'],s:['glute_med','abs','delt_s']},
@@ -549,7 +554,7 @@ const EX = {
     m:{p:['lowback','abs'],s:['midback']},
     cues:['Quỳ bốn điểm, tay dưới vai, gối dưới hông','Thở ra: cong lưng lên, cằm hướng về ngực','Hít vào: võng lưng xuống, ngẩng đầu nhẹ. Làm chậm theo nhịp thở']},
   thoracic:{name:'Thoracic Rotation',jp:'胸椎回旋',kind:'bw',uni:true,rest:'p',start:'Bodyweight',yt:'seated thoracic rotation',img:1,
-    note:'Ảnh minh họa tư thế ngồi trên ghế; cũng có thể làm ở tư thế quỳ bốn điểm.',
+    note:'Cũng có thể làm ở tư thế quỳ bốn điểm.',
     m:{p:['midback','obliques'],s:['lowback']},
     cues:['Ngồi thẳng lưng, đan tay sau đầu, khuỷu tay mở rộng','Xoay phần ngực sang một bên thật chậm, hông giữ yên','Thở ra khi xoay, đổi bên, làm đủ số lần mỗi bên']},
   glutebridge:{name:'Glute Bridge',jp:'グルートブリッジ',kind:'bw',rest:'p',start:'Bodyweight',yt:'glute bridge form',img:1,
@@ -848,8 +853,10 @@ function canUp(ex, last, ph){
     return reps >= ex.target && (r.rir === '' || Number(r.rir) >= 2);
   });
 }
+const picHTML = ex => `<canvas data-pic="${ex.id}" width="${PIC.w}" height="${PIC.h}" role="img" aria-label="Hình động: ${esc(ex.name)}"></canvas>`;
+const thumbHTML = id => `<img src="img/${id}-t.webp" alt="" loading="lazy" decoding="async">`;
 function demoHTML(ex){
-  if (ex.img) return `<div class="demo" data-zoom="${ex.id}"><img src="img/${ex.id}-0.jpg" alt="${esc(ex.name)} – tư thế bắt đầu" loading="lazy" decoding="async"><img class="b" src="img/${ex.id}-1.jpg" alt="" loading="lazy" decoding="async"><span class="tag">⤢ Phóng to</span></div>`;
+  if (ex.img) return `<div class="demo" data-zoom="${ex.id}">${picHTML(ex)}<span class="tag">⤢ Phóng to</span></div>`;
   return '';
 }
 function musclesHTML(ex){
@@ -874,7 +881,7 @@ function cardHTML(ex, idx){
   const p1 = cur.day.kind === 'gym' && !cur.day.light && ph && ph.n === 1 && ex.sets > 2;
   return `<article class="card ex" data-ex="${ex.id}">
     <div class="ex-h" data-act="toggle">
-      <div class="thumb">${ex.img ? `<img src="img/${ex.id}-0.jpg" alt="" loading="lazy" decoding="async">` : ''}<span class="idx">${idx+1}</span></div>
+      <div class="thumb">${ex.img ? thumbHTML(ex.id) : ''}<span class="idx">${idx+1}</span></div>
       <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="sub">${esc(setLabel({...ex, sets: rows.length}))}</div></div>
       <span class="badge"></span><span class="chev">›</span></div>
     <div class="ex-b">
@@ -943,7 +950,7 @@ function renderDay(){
     const w = session.warmup;
     const n = WARMUP.filter((_,i) => w[i]).length;
     h += `<details class="card warm"><summary><span class="wicon">${ic('flame')}</span><span class="wt">Khởi động<small>${WARMUP.length} động tác · khoảng 8 phút</small></span><span class="count" id="warmCount">${n}/${WARMUP.length}</span></summary>
-      <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}"><img src="img/${id}-0.jpg" alt="" loading="lazy" decoding="async"><img class="b" src="img/${id}-1.jpg" alt="" loading="lazy" decoding="async"></button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
+      <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}">${thumbHTML(id)}</button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
       <div class="small muted">Bấm vào ảnh để xem cách làm. Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
   }
   h += `<div class="sechead"><h3>Bài tập</h3></div>`;
@@ -951,7 +958,7 @@ function renderDay(){
   h += `<section class="card"><h3>Kết thúc buổi</h3>
     <textarea id="note" style="margin-top:10px" aria-label="Ghi chú cho PT" placeholder="Ghi chú cho PT: ${NOTE_HINT}"></textarea>
     <button class="primary" id="finishBtn"></button><p class="okmsg" id="finishMsg"></p></section>`;
-  $('#dayView').innerHTML = h;
+  $('#dayView').innerHTML = h; showPics($('#dayView'));
   $('#note').value = session.note || '';
   exs.forEach(ex => updateCard(ex, true));
   updateProgress(); updateFinish(); syncRestBar(); renderPt();
@@ -1155,18 +1162,87 @@ function rollDay(){
   seenDay = t;
 }
 
+/* ============================== HÌNH 3D ============================== */
+// img/<id>.webp: 16 khung 720×480 xếp dọc, từ tư thế đầu tới tư thế cuối | img/<id>-t.webp: ảnh vuông nhỏ
+const PIC = {n:16, w:720, h:480, go:1300, stay:800, walk:1200}; // go, stay, walk: ms
+const LOOPS = new Set(['treadmill']); // chạy vòng, không có hai đầu
+const strips = new Map(); // id → {img, ok, bad}. Mỗi dải mở ra khoảng 22 MB nên chỉ giữ 3 dải gần nhất
+const shown = new Set();  // khung vẽ đang nằm trong màn hình
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let held = null, picStart = 0, playing = 0; // held: tư thế đang giữ trong hộp Cách tập (0, 1 hoặc null)
+
+const canvasesOf = id => document.querySelectorAll(`canvas[data-pic="${id}"]`);
+function stripOf(id){
+  let p = strips.get(id);
+  if (p) { strips.delete(id); strips.set(id, p); return p; } // vừa dùng: đưa xuống cuối hàng
+  p = {img: new Image(), ok: false, bad: false};
+  strips.set(id, p);
+  const inView = new Set([...shown].map(c => c.dataset.pic));
+  for (const k of strips.keys()) { if (strips.size <= 3) break; if (k !== id && !inView.has(k)) strips.delete(k); }
+  const mark = () => canvasesOf(id).forEach(c => c.parentNode.classList.toggle('miss', p.bad));
+  p.img.onload = () => p.img.decode().catch(() => {}).then(() => { p.ok = true; mark(); });
+  p.img.onerror = () => { p.bad = true; mark(); };
+  p.img.src = `img/${id}.webp`;
+  return p;
+}
+function frameAt(id, ms, hold){
+  const {n, go, stay, walk} = PIC, loop = LOOPS.has(id);
+  if (hold !== null) return hold ? n-1 : 0;
+  if (calm.matches) return loop ? 0 : n-1;
+  if (loop) return Math.floor(Math.max(0, ms) / walk * n) % n;
+  const t = ms % (2*(stay+go)), p = t < stay ? 0 : t < stay+go ? (t-stay)/go : t < 2*stay+go ? 1 : 1-(t-2*stay-go)/go;
+  return Math.round((1 - Math.cos(p*Math.PI)) / 2 * (n-1));
+}
+function paint(c, ms){
+  const id = c.dataset.pic, p = stripOf(id), z = !!c.closest('#zoom');
+  if (!p.ok) return;
+  const f = frameAt(id, z ? ms - picStart : ms, z ? held : null);
+  if (c.frame === f) return;
+  c.frame = f;
+  c.getContext('2d').drawImage(p.img, 0, f*PIC.h, PIC.w, PIC.h, 0, 0, PIC.w, PIC.h);
+  if (z) document.querySelectorAll('.poses button').forEach((b, i) => b.classList.toggle('on', i === Number(f >= PIC.n/2)));
+}
+function play(ms){
+  const top = $('#zoom').open ? $('#zoom') : F.open ? $('#focus') : null; // bị màn khác che thì không vẽ
+  for (const c of shown) if (!c.isConnected) shown.delete(c); else if (!top || top.contains(c)) paint(c, ms);
+  playing = shown.size ? requestAnimationFrame(play) : 0;
+}
+const seer = new IntersectionObserver(list => {
+  for (const e of list) if (e.isIntersecting) shown.add(e.target); else shown.delete(e.target);
+  if (shown.size && !playing) playing = requestAnimationFrame(play);
+});
+// Gọi sau mỗi lần dựng lại màn hình. Dải đã có sẵn thì vẽ ngay để hình không chớp.
+function showPics(root){
+  root.querySelectorAll('canvas[data-pic]').forEach(c => {
+    const p = strips.get(c.dataset.pic);
+    if (p && p.ok) paint(c, performance.now());
+    c.parentNode.classList.toggle('miss', !!p && p.bad);
+    seer.observe(c);
+  });
+}
+function holdPose(k){
+  if (held === k) { held = null; picStart = performance.now() - (k ? PIC.stay + PIC.go : 0); } // chạy tiếp từ tư thế đang giữ
+  else held = k;
+  document.querySelectorAll('.poses button').forEach((b, i) => b.setAttribute('aria-pressed', String(held === i)));
+}
+addEventListener('online', () => { for (const [id, p] of strips) if (p.bad) strips.delete(id); });
+
 /* ============================== PHÓNG TO ============================== */
 function openZoom(exId){
   const ex = cur.exs.find(x => x.id === exId) || Object.assign({id:exId}, EX[exId]);
+  held = null; picStart = performance.now();
+  for (const [id, p] of strips) if (p.bad) strips.delete(id); // lần trước chưa tải được thì thử lại
   $('#zoomBody').innerHTML = `${demoHTML(ex).replace(/<span class="tag">.*?<\/span>/, '')}
+    ${LOOPS.has(exId) ? '' : '<div class="poses" role="group" aria-label="Giữ tư thế"><button data-hold="0" aria-pressed="false">1 Bắt đầu</button><button data-hold="1" aria-pressed="false">2 Kết thúc</button></div>'}
     <div class="zin"><div class="zhead"><div><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div></div>
       <button class="iconbtn" id="zoomClose" aria-label="Đóng">✕</button></div>
       ${ex.note ? `<div class="imgnote">${esc(ex.note)}</div>` : ''}
       ${gymHTML(ex)}
-      ${howHTML(ex, true)}${musclesHTML(ex)}</div>`;
-  $('#zoom').showModal();
+      ${howHTML(ex, true)}${musclesHTML(ex)}
+      <p class="src">Hình 3D: Microsoft Rocketbox, <a href="img/LICENSE-Rocketbox.txt" target="_blank" rel="noopener">giấy phép MIT</a></p></div>`;
+  $('#zoom').showModal(); showPics($('#zoom'));
 }
-$('#zoom').addEventListener('click', e => { if (e.target.id === 'zoomClose' || e.target === $('#zoom')) $('#zoom').close(); });
+$('#zoom').addEventListener('click', e => { const h = e.target.closest('[data-hold]'); if (h) holdPose(Number(h.dataset.hold)); if (e.target.id === 'zoomClose' || e.target === $('#zoom')) $('#zoom').close(); });
 
 /* ============================== SỰ KIỆN ============================== */
 let saveT = null;
@@ -1386,6 +1462,7 @@ function renderFocus(){
   const top = `<div class="ftop"><button class="fclose" data-f-act="close" aria-label="Về danh sách bài">✕</button>
     <div class="fprog"><div class="segs">${segs}</div><div class="flabel">${esc(where)}</div></div></div>`;
   $('#focus').innerHTML = top + `<div class="fbody${F.phase === 'rest' ? ' resting' + (moved() ? ' moved' : '') : ''}">${at ? focusSetHTML(at) : focusDoneHTML()}</div>`;
+  showPics($('#focus'));
   $('#focus').scrollTop = 0;
   syncSend();
   if (F.phase === 'rest') tickRest();
@@ -1406,7 +1483,7 @@ function focusSetHTML({ex, i}){
     ? [['l', side + 'trái', `Bên trái (${unit})`, 'numeric', vStep], ['r', side + 'phải', `Bên phải (${unit})`, 'numeric', vStep]]
     : [['v', unit, unit === 'reps' ? 'Số reps' : `Thời gian (${unit})`, 'numeric', vStep]])];
   // tên máy chỉ cần lúc đi tới máy; máy thay thế, cách tập và nhóm cơ nằm trong ảnh phóng to
-  let h = `<div class="fhead"><button class="wthumb fthumb" data-zoom="${ex.id}" aria-label="Xem cách tập ${esc(ex.name)}"><img src="img/${ex.id}-0.jpg" alt=""><img class="b" src="img/${ex.id}-1.jpg" alt=""></button>
+  let h = `<div class="fhead"><button class="wthumb fthumb" data-zoom="${ex.id}" aria-label="Xem cách tập ${esc(ex.name)}">${picHTML(ex)}</button>
     <div class="fht"><h2>${esc(ex.name)}</h2><div class="jp">${i === 0 && ex.at ? 'Máy: ' + esc(ex.at) : esc(ex.jp)}</div>
     <div class="fgoal">Mục tiêu <b>${esc(targetText(ex))}</b></div></div></div>`;
   if (lr) h += `<div class="last">Lần trước (${dm(last.date)}): <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}${i === 0 && !edit && canUp(ex, last, ph) ? '<span class="up">Thử tăng tạ nhẹ</span>' : ''}</div>`;
