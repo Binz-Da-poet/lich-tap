@@ -1,6 +1,6 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
-// Khi thay ảnh, icon hoặc font, tăng số phiên bản CACHE để điện thoại tải bản mới.
-const CACHE = 'lichtap-v6';
+// Mỗi lần đưa bản mới lên mạng đều phải tăng số phiên bản CACHE: app đang mở nhờ đó mới biết để đổi.
+const CACHE = 'lichtap-v7';
 const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bvp-400-viet.woff2', './fonts/bvp-400-latin.woff2',
@@ -65,8 +65,9 @@ const IMAGES = [
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
-    await c.addAll(CORE);
-    await Promise.all(IMAGES.map(u => c.add(u).catch(() => {})));
+    // GitHub Pages cho trình duyệt giữ file 10 phút: phải hỏi lại máy chủ, nếu không sẽ cất nhầm bản cũ
+    await c.addAll(CORE.map(u => new Request(u, {cache:'reload'})));
+    await Promise.all(IMAGES.map(u => c.add(new Request(u, {cache:'no-cache'})).catch(() => {})));
     await self.skipWaiting();
   })());
 });
@@ -87,7 +88,7 @@ self.addEventListener('fetch', e => {
   // Trang chính: ưu tiên mạng để luôn có bản mới, mất mạng thì dùng bản đã lưu
   if (req.mode === 'navigate' || url.pathname.endsWith('/') || url.pathname.endsWith('.html')) {
     // mạng yếu: chờ tối đa NAV_WAIT rồi mở bản đã lưu; bản mới tải xong sau đó được cất cho lần mở sau
-    const net = fetch(req).then(async res => {
+    const net = fetch(req, {cache:'no-cache'}).then(async res => {
       const ct = res.headers.get('content-type') || '';
       if (res.ok && ct.includes('text/html')) await caches.open(CACHE).then(c => c.put('./index.html', res.clone())).catch(() => {}); // máy đầy bộ nhớ vẫn mở bản mới
       return res;

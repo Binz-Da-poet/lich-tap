@@ -1891,7 +1891,15 @@ try { if (!localStorage.getItem(ONB_KEY)) openOnb(); } catch(e) {} // lần đ�
 flush();
 pull(true);
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  // Có bản mới thì tự tải lại, trừ khi đang tập, đang nghỉ, đang gõ, đang mở hộp thoại hoặc đang gửi dữ liệu
+  const sw = navigator.serviceWorker; let had = !!sw.controller, fresh = false, reg = null;
+  const swap = () => {
+    if (!fresh || document.hidden || F.open || T.start || syncing || isEditing() || document.querySelector('dialog[open]') || !$('#onb').hidden) return;
+    fresh = false; save(); location.reload();
+  };
+  sw.addEventListener('controllerchange', () => { fresh = had; had = true; swap(); }); // lần đầu cài thì không tải lại
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; swap(); if (reg) reg.update().catch(() => {}); });
+  sw.register('sw.js').then(r => { reg = r; }).catch(() => {});
 }
 </script>
 </body>
