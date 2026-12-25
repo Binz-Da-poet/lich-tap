@@ -685,10 +685,10 @@ const S = (() => {
   let j = null;
   try { j = JSON.parse(localStorage.getItem(STORE)); } catch(e) {}
   j = j && j.sessions ? j : {sessions:{}, queue:[]};
-  return {sessions:j.sessions, queue:j.queue || [], pt:j.pt || []}; // pt: lịch đi tập của PT, tải từ Sheet
+  return {sessions:j.sessions, queue:j.queue || [], pt:j.pt || [], ptAt:j.ptAt || 0}; // pt: lịch đi tập của PT, tải từ Sheet lúc ptAt
 })();
 function save(){
-  const out = {queue:S.queue, pt:S.pt, sessions:{}};
+  const out = {queue:S.queue, pt:S.pt, ptAt:S.ptAt, sessions:{}};
   for (const [k,s] of Object.entries(S.sessions)) if (s.touched) out.sessions[k] = s;
   try { localStorage.setItem(STORE, JSON.stringify(out)); } catch(e) { alert('Không lưu được dữ liệu trên máy: '+e.message); }
 }
@@ -945,17 +945,20 @@ const cleanPt = list => list.filter(x => x && /^\d{4}-\d\d-\d\d$/.test(x.date) &
 let ptPick = {}; // {wk, day}: tuần (thứ Hai) và ngày học viên đang xem; trống thì app tự chọn buổi gần nhất
 let ptNote = '', ptRev = 0; // ptRev tăng khi vừa gửi đề xuất, để bản tải về cũ hơn không ghi đè
 // PT chọn trạng thái trên Sheet: on = đang tập, done = tập xong, lost = quên chọn Tập xong nên ngừng đếm
-const PT_MAX = 240; // phút
+const PT_MAX = 240; // phút; buổi có giờ Đến thì đếm tới 1 tiếng sau giờ Đến nếu lâu hơn
+const ptStale = () => Date.now() - S.ptAt > 10*60e3; // mất mạng lâu: đừng nói như đang cập nhật
 const durText = m => m < 60 ? m + ' phút' : Math.floor(m / 60) + ' giờ' + (m % 60 ? ` ${m % 60} phút` : '');
-function ptRun(x){
+function ptRun(x, start, end){
+  const max = !x.began || !end ? PT_MAX : Math.max(PT_MAX, (toMin(end) - toMin(start) + 1440) % 1440 + toMin(start) - toMin(x.began) + 60);
   if (x.state === 'Tập xong') {
     const m = x.began && x.ended ? (toMin(x.ended) - toMin(x.began) + 1440) % 1440 : -1;
-    return {run:'done', text:'✓ Đã tập xong' + (m >= 0 && m <= PT_MAX ? ` · ${durText(m)} (${x.began}\u2060–\u2060${x.ended})` : '')};
+    return {run:'done', text:'✓ Đã tập xong' + (m >= 0 && m <= max ? ` · ${durText(m)} (${x.began}\u2060–\u2060${x.ended})` : '')};
   }
   if (x.state !== 'Đang tập' || !x.began) return {run:'', text:''};
   const m = Math.floor((Date.now() - parseD(x.date)) / 60e3) - toMin(x.began);
   if (m < -5) return {run:'', text:''}; // chọn nhầm dòng của buổi sau; lệch vài phút là do đồng hồ điện thoại chậm
-  return m < PT_MAX ? {run:'on', text:`● Đang tập · ${durText(Math.max(0, m))} (từ ${x.began})`} : {run:'lost', text:''};
+  if (m >= max) return {run:'lost', text:''};
+  return {run:'on', text:ptStale() ? `● Đang tập từ ${x.began}${S.ptAt ? ' · cập nhật lúc ' + hm(S.ptAt) : ''}` : `● Đang tập · ${durText(Math.max(0, m))} (từ ${x.began})`};
 }
 // Giờ thực tế (đã tính câu trả lời của PT) và dòng trạng thái
 function ptView(x){
@@ -966,8 +969,11 @@ function ptView(x){
   let st = '';
   if (q) st = `Bạn đề xuất ${q.time} · đang gửi…`;
   else if (x.ask && x.ask !== x.from) st = ok ? `✓ PT đồng ý đổi giờ (trước là ${x.from})` : x.reply ? `PT không đổi được sang ${x.ask}` : `Bạn đề xuất ${x.ask} · chờ PT trả lời`;
-  const {run, text} = ptRun(x), busy = run === 'on' || run === 'done';
-  return {x, start, end, run, st: busy ? text : st, cls: busy ? (run === 'on' ? ' on' : ' ok') : ok ? ' ok' : '', wait: !busy && (!!q || (!!st && !ok && !x.reply))};
+  const {run, text} = ptRun(x, start, end), busy = run === 'on' || run === 'done', v = {x, start, end, run};
+  const wait = !busy && (!!q || (!!st && !ok && !x.reply));
+  if (busy) return {...v, st:text, cls:run === 'on' ? ' on' : ' ok', wait};
+  if (!run && !wait && x.date === today() && start <= hm(Date.now()) && ptLive(v) && !ptStale()) return {...v, st:'Đã tới giờ, PT chưa báo bắt đầu', cls:'', wait};
+  return {...v, st, cls:ok ? ' ok' : '', wait};
 }
 const ptLive = ({x, start, end, run}) => run ? run === 'on' : x.date > today() || (x.date === today() && (!end || end <= start || end > hm(Date.now()))); // chưa kết thúc
 const monday = d => addDays(d, -((parseD(d).getDay() + 6) % 7));
@@ -1003,7 +1009,7 @@ function renderPt(){
 // Chạy mỗi 30 giây khi app đang mở: tăng số phút, và tải lại lịch mỗi 2 phút nếu hôm nay PT có buổi
 function ptTick(){
   renderPt();
-  if (Date.now() - lastPt > 110e3 && S.pt.some(x => x.date === today() || ptRun(x).run === 'on')) pull(true, true);
+  if (Date.now() - lastPt > 110e3 && S.pt.some(x => x.date === today() || ptView(x).run === 'on')) pull(true, true);
 }
 let askKey = '';
 const ptByKey = k => S.pt.find(x => ptKey(x) === k);
@@ -1019,7 +1025,9 @@ $('#askForm').addEventListener('submit', e => {
   e.preventDefault();
   const x = ptByKey(askKey), time = $('#askTime').value.slice(0, 5), msg = $('#askMsg').value.trim();
   if (!x) { ptNote = 'Lịch PT vừa đổi, bạn xem lại giờ mới nhé.'; $('#ask').close(); renderPt(); return; }
+  if (!ptLive(ptView(x)) || ptView(x).run) { ptNote = 'PT đã bắt đầu hoặc đã xong buổi này nên không đổi giờ được nữa.'; $('#ask').close(); renderPt(); return; }
   const err = !HHMM.test(time) ? 'Bạn chọn giờ nhé.'
+    : x.date === today() && time <= hm(Date.now()) ? 'Giờ này đã qua, bạn chọn giờ khác nhé.'
     : time === ptView(x).start ? 'Bạn chọn giờ khác với giờ hiện tại nhé.'
     : time === x.from ? 'Muốn quay lại giờ cũ thì bạn nhắn trực tiếp cho PT nhé.'
     : time === x.ask && msg === x.msg ? 'Bạn đã gửi đề xuất này rồi.' : '';
@@ -1785,7 +1793,7 @@ async function pull(force, ptOnly){
   const rev = ptRev;
   try {
     const j = await fetchJson(url + (url.includes('?') ? '&' : '?') + 'pull=1', {cache:'no-store'});
-    if (j && j.ok && Array.isArray(j.pt) && rev === ptRev) { S.pt = cleanPt(j.pt); save(); renderPt(); }
+    if (j && j.ok && Array.isArray(j.pt) && rev === ptRev) { S.pt = cleanPt(j.pt); S.ptAt = Date.now(); save(); renderPt(); }
     if (!ptOnly && j && j.ok && Array.isArray(j.log) && Array.isArray(j.sessions) && mergeRemote(j)) { save(); refreshAfterPull(); }
   } catch(e) { if (!ptOnly) lastPull = 0; } // lỗi mạng: lần mở app sau thử lại
   pulling = false;
