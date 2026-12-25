@@ -1,36 +1,55 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Mỗi lần đưa bản mới lên mạng đều phải tăng số phiên bản CACHE: app đang mở nhờ đó mới biết để đổi.
-const CACHE = 'lichtap-v11';
+const CACHE = 'lichtap-v12';
+// Video nằm kho riêng để bản mới không phải tải lại. Dựng lại video nào thì tăng số này.
+const MEDIA = 'lichtap-video-1';
 const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bvp-400-viet.woff2', './fonts/bvp-400-latin.woff2',
   './fonts/bvp-600-viet.woff2', './fonts/bvp-600-latin.woff2',
   './fonts/bvp-700-viet.woff2', './fonts/bvp-700-latin.woff2',
 ];
-// mỗi bài hai file: dải hình động và ảnh vuông nhỏ
-const IMAGES = [
+// mỗi bài: ảnh vuông nhỏ, hai video (hai góc quay) và ảnh chờ của chúng
+const EXS = [
   'treadmill', 'catcow', 'thoracic', 'glutebridge', 'bwsquat', 'abduct', 'cablelat',
   'calf', 'chest', 'deadbug', 'facepull', 'goblet', 'hipthrust', 'incline',
   'latpd', 'latraise', 'legcurl', 'legpress', 'pallof', 'rdl', 'revfly',
   'sacr', 'salat', 'seatedrow', 'sideplank', 'split',
-].flatMap(id => [`./img/${id}-t.webp`, `./img/${id}.webp`]);
+];
+const PICS = EXS.flatMap(id => [`./img/${id}-t.webp`, `./vid/${id}-1.webp`, `./vid/${id}-2.webp`]);
+const CLIPS = EXS.flatMap(id => [`./vid/${id}-1.mp4`, `./vid/${id}-2.mp4`]);
 
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // GitHub Pages cho trình duyệt giữ file 10 phút: phải hỏi lại máy chủ, nếu không sẽ cất nhầm bản cũ
     await c.addAll(CORE.map(u => new Request(u, {cache:'reload'})));
-    await Promise.all(IMAGES.map(u => c.add(new Request(u, {cache:'no-cache'})).catch(() => {})));
+    await Promise.all(PICS.map(u => c.add(new Request(u, {cache:'no-cache'})).catch(() => {})));
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    for (const k of await caches.keys()) if (k !== CACHE && k !== MEDIA) await caches.delete(k);
     await self.clients.claim();
   })());
 });
+
+// App mở xong thì nhắn 'clips': tải dần từng video còn thiếu (tất cả khoảng 17 MB) để dùng khi mất mạng.
+// Không tải lúc cài, để mạng yếu không làm chậm việc đổi sang bản mới. Đứt giữa chừng thì lần mở sau tải tiếp.
+let filling = null;
+self.addEventListener('message', e => {
+  if (e.data === 'clips') e.waitUntil(filling = filling || fillClips().catch(() => {}).finally(() => { filling = null; }));
+});
+async function fillClips(){
+  const m = await caches.open(MEDIA);
+  for (const u of CLIPS) {
+    if (await m.match(u)) continue;
+    const res = await fetch(new Request(u, {cache:'no-cache'}));
+    if (res.status === 200) await m.put(u, res);
+  }
+}
 
 self.addEventListener('fetch', e => {
   const req = e.request;
@@ -54,9 +73,29 @@ self.addEventListener('fetch', e => {
     })());
     return;
   }
+  if (url.pathname.endsWith('.mp4')) { e.respondWith(clip(req)); return; }
   // Ảnh, icon: ưu tiên bản đã lưu
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
     return res;
   })));
 });
+
+// Video: iPhone luôn hỏi từng đoạn (Range) và không phát nếu nhận nguyên file, nên phải tự cắt từ bản đã lưu
+async function clip(req){
+  const c = await caches.open(MEDIA), key = req.url.split('?')[0];
+  let res = await c.match(key);
+  if (!res) {
+    const net = await fetch(key);
+    if (net.status !== 200) return net;
+    res = net.clone();
+    await c.put(key, net).catch(() => {}); // máy đầy bộ nhớ vẫn phát được
+  }
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!m || (!m[1] && !m[2])) return res;
+  const blob = await res.blob(), size = blob.size;
+  const from = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2])), to = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (from > to) return new Response(null, {status:416, headers:{'Content-Range':`bytes */${size}`}});
+  return new Response(blob.slice(from, to + 1), {status:206, headers:{'Content-Type':'video/mp4', 'Accept-Ranges':'bytes',
+    'Content-Range':`bytes ${from}-${to}/${size}`, 'Content-Length':String(to - from + 1)}});
+}
