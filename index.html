@@ -110,10 +110,8 @@ main{animation:rise .3s ease-out}
 .stats b{font-weight:700;font-variant-numeric:tabular-nums}
 .hbar{height:5px;border-radius:5px;background:var(--fill);margin-top:14px;overflow:hidden}
 .hbar i{display:block;height:100%;width:0;border-radius:5px;background:var(--acc);transition:width .4s}
-.why{font-size:14px;color:var(--muted);margin:12px 0 0;text-align:center}
 .hero-btn{width:100%;border:none;border-radius:18px;background:var(--ink);color:var(--bg);font-weight:700;font-size:17px;min-height:56px;margin-top:14px}
 .strip{font-size:13px;color:var(--muted);padding:0 4px;margin:0 0 6px}
-.strip b{color:var(--ink)}
 
 /* ---------- day switcher ---------- */
 .seglabel{font-size:14px;color:var(--muted);margin:16px 4px 6px}
@@ -149,9 +147,8 @@ details.warm > .small{padding-bottom:14px}
 .checks input:checked::after{content:"";width:7px;height:12px;border:solid var(--bg);border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
 
 /* ---------- exercise list ---------- */
-.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 4px}
+.sechead{margin:22px 4px 4px}
 .sechead h3{font-size:20px;font-weight:700}
-.sechead span{font-size:13px;color:var(--muted)}
 .ex{scroll-margin-top:calc(80px + var(--sat));padding:12px;transition:box-shadow .2s}
 .ex-h{display:flex;gap:12px;align-items:center;cursor:pointer}
 .thumb{position:relative;flex:none;width:64px;height:64px;border-radius:16px;overflow:hidden;background:var(--fill)}
@@ -203,13 +200,18 @@ details[open].how summary::after{transform:rotate(90deg)}
 .last{font-size:13px;color:var(--muted);margin:8px 0 0}
 .tip{font-size:13px;background:var(--ok-soft);border-radius:12px;padding:8px 12px;margin:8px 0 0}
 
-.sets{margin-top:10px}
+textarea::placeholder{color:var(--muted);opacity:1}
+.ex-b > .jp{margin:0 0 8px}
+.sethead{display:flex;gap:6px;margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+.sethead i{flex:none;width:20px}.sethead .t{width:52px}
+.sethead span{flex:1;min-width:0}.sethead .r{flex:none;width:64px}
+.sets{margin-top:4px}
+.set:first-child{border-top:none}
 .set{display:flex;align-items:flex-start;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
 .set .no{line-height:48px;width:20px;text-align:center;color:var(--muted);font-size:14px;font-weight:700;flex:none}
 .f{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0}
 .f input{width:100%;height:48px;text-align:center;border:none;border-radius:14px;background:var(--fill);font-size:19px;font-weight:700;padding:0 2px;-webkit-appearance:none;appearance:none;font-variant-numeric:tabular-nums}
 .f input:focus,.stp input:focus{outline:2px solid var(--acc);outline-offset:0}
-.f small{font-size:11px;color:var(--muted);line-height:1.3}
 .set select{height:48px;border:none;border-radius:14px;background:var(--fill);font-size:16px;width:64px;flex:none;padding:0 4px;-webkit-appearance:none;appearance:none;text-align:center;text-align-last:center}
 .tick{flex:none;width:52px;height:48px;border-radius:14px;border:none;background:var(--fill);font-size:22px;color:var(--muted);font-weight:700}
 .set.done .tick{background:var(--ok);color:var(--bg)}
@@ -287,6 +289,8 @@ html.focusing,html.focusing body{overflow:hidden}
 .tr.next{color:var(--muted)}
 .tr.done{font-weight:600}
 .tr.cur{background:var(--fill);min-height:56px;font-weight:700;margin:2px 0;padding:6px 0}
+.pen .ic{width:16px;height:16px;display:block;color:var(--muted)}
+.dual .tr{grid-template-columns:16px minmax(0,1fr) 30px}
 .dual .tr.cur .stp:first-of-type{grid-column:2/4}
 .dual .tr.cur{grid-template-columns:16px repeat(2,minmax(0,1fr)) 30px}
 .dual .tr.cur .stp:nth-of-type(2){grid-column:2}
@@ -323,7 +327,7 @@ html.focusing,html.focusing body{overflow:hidden}
 .wide{width:100%}
 /* máy cao: ảnh cách tập giãn vừa khít chỗ trống, đẩy ô nhập xuống gần ngón cái */
 @media (min-height:760px){.fhead{flex:1 1 auto;max-height:370px;flex-direction:column;align-items:stretch}.fht{flex:none}.fthumb{width:100%;height:auto;flex:1 1 104px;min-height:104px}}
-@media (max-height:759px){.fthumb{width:72px;height:72px}.factions{padding-top:8px}.medal{width:72px;height:72px}.resting .last,.resting .linkbtn{display:none}.fbody:not(.resting) .fthumb{width:100px;height:100px}.fht h2{font-size:20px}.fht .jp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+@media (max-height:759px){.fthumb{width:72px;height:72px}.factions{padding-top:8px}.medal{width:72px;height:72px}.resting .last,.moved .linkbtn{display:none}.fbody:not(.resting) .fthumb{width:100px;height:100px}.fht h2{font-size:20px}.fht .jp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 
 /* ---------- onboarding ---------- */
 html.onbing,html.onbing body{overflow:hidden}
@@ -352,14 +356,13 @@ html.onbing,html.onbing body{overflow:hidden}
 .mock .hero-btn{display:flex;align-items:center;justify-content:center;min-height:50px;font-size:16px;margin-top:12px}
 .mock .card{margin:0}
 .mock .frest{margin:0}
-.mock .why{margin-top:10px}
 .onb-foot{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:480px;margin:0 auto;padding:6px calc(20px + var(--sar)) 0 calc(20px + var(--sal))}
 .dots{display:flex;gap:6px}
 .dots i{width:8px;height:8px;border-radius:8px;background:var(--line);transition:all .25s}
 .dots i.on{width:26px;background:var(--acc)}
 .onb-foot .primary{margin:0}
 
-@media (max-height:720px){.onb-icon{width:56px;height:56px;border-radius:20px;margin-bottom:10px}.onb-slide h2{font-size:23px;margin-bottom:6px}.onb-slide p{font-size:15px;margin-bottom:6px}.mock{margin-top:12px}.onb-list li{padding:9px 12px;margin:6px 0;font-size:14px}.onb-foot{gap:12px}}
+@media (max-height:720px){.onb-icon{width:48px;height:48px;border-radius:16px;margin-bottom:6px}.onb-icon .ic{width:26px;height:26px}.onb-step{margin-bottom:2px}.onb-slide h2{font-size:23px;margin-bottom:6px}.onb-slide p{font-size:15px;margin-bottom:6px}.mock{margin-top:12px}.onb-list li{padding:7px 12px;margin:5px 0;font-size:14px}.onb-foot{gap:12px}}
 
 /* ---------- bottom nav (floating) ---------- */
 .bnav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sab));z-index:30;display:flex;gap:4px;width:min(calc(100% - 28px),360px);
@@ -391,7 +394,6 @@ dialog::backdrop{background:rgba(10,0,20,.55);-webkit-backdrop-filter:blur(4px);
 .zhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
 .zhead div{flex:1}
 .zhead h3{font-size:22px;font-weight:700}
-footer{text-wrap:balance;font-size:12px;color:var(--muted);text-align:center;margin:26px 0;line-height:1.6}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}.demo img.b,.wthumb img.b{animation-duration:5s!important}}
 </style>
 </head>
@@ -409,7 +411,6 @@ footer{text-wrap:balance;font-size:12px;color:var(--muted);text-align:center;mar
   <div id="syncBanner" class="banner" hidden></div>
   <main id="dayView"></main>
   <main id="calView" hidden></main>
-  <footer>Dừng tập nếu đau bất thường, chóng mặt, tê hoặc yếu tay.<br>Hằng ngày: ~1.800 kcal · 85 g protein · 1.5–2 L nước · ngủ 7–9 giờ.<br>iPhone: tắt chế độ im lặng để nghe tiếng bíp hết giờ nghỉ.<br>Ảnh minh họa: free-exercise-db (public domain).</footer>
 </div>
 
 <div class="rest" id="rest" hidden>
@@ -667,6 +668,7 @@ const ICON = {
   cloud:'<path d="M7 18.5a4 4 0 0 1-.5-8 5.5 5.5 0 0 1 10.6 1A3.5 3.5 0 0 1 17 18.5z"/>',
   bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.5h4"/>',
   phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  warn:'<path d="M12 4.5l8.5 15h-17zM12 10.5v4M12 17v.1"/>',
   help:'<path d="M9 9a3 3 0 1 1 4.4 2.7c-.9.5-1.4 1-1.4 2.1M12 17.6v.1"/>',
 };
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
@@ -797,7 +799,7 @@ function suggestFor(date){
   const prev = sessionsBefore(date), last = prev[prev.length-1] || null;
   const lastRot = [...prev].reverse().find(s => ROTATION.includes(s.type));
   const type = lastRot ? ROTATION[(ROTATION.indexOf(lastRot.type) + 1) % ROTATION.length] : ROTATION[0];
-  return {type, last, lastRot};
+  return {type, last};
 }
 
 /* ============================== GIAO DIỆN ============================== */
@@ -817,8 +819,15 @@ function rowSummary(ex, r){
   const reps = ex.uni ? `${r.l || '?'}/${r.r || '?'}${u}` : `${r.v || '?'}${u}`;
   return ex.kind === 'load' ? `${r.kg !== '' ? r.kg : '?'} kg × ${reps}` : reps;
 }
+// các set giống nhau thì gộp: "3 set 20 kg × 12"
+const lastText = (ex, rows) => { const t = rows.map(r => rowSummary(ex, r)); return t.length > 1 && new Set(t).size === 1 ? `${t.length} set ${t[0]}` : t.join(' · '); };
 function inputHTML(f, val, label, mode){
-  return `<label class="f"><input data-f="${f}" inputmode="${mode}" enterkeyhint="done" autocomplete="off" value="${esc(val)}" aria-label="${esc(label)}"><small>${esc(label)}</small></label>`;
+  return `<label class="f"><input data-f="${f}" inputmode="${mode}" enterkeyhint="done" autocomplete="off" value="${esc(val)}" aria-label="${esc(label)}"></label>`;
+}
+// đầu bảng: tên cột ghi một lần cho mọi set
+function setHeadHTML(ex){
+  const unit = UNIT[ex.kind], cols = [...(ex.kind === 'load' ? ['kg'] : []), ...(ex.uni ? [unit+' trái', unit+' phải'] : [unit])];
+  return `<div class="sethead" aria-hidden="true"><i></i>${cols.map(c => `<span>${esc(c)}</span>`).join('')}${needsRir(ex) ? '<span class="r">RIR</span>' : ''}<i class="t"></i></div>`;
 }
 function rowHTML(ex, r, i){
   const unit = UNIT[ex.kind];
@@ -827,7 +836,7 @@ function rowHTML(ex, r, i){
   if (ex.uni) h += inputHTML('l', r.l, unit+' trái', 'numeric') + inputHTML('r', r.r, unit+' phải', 'numeric');
   else h += inputHTML('v', r.v, unit, 'numeric');
   if (ex.kind === 'load' || ex.kind === 'bw') {
-    h += `<select data-f="rir" aria-label="RIR"><option value="">RIR</option>${[0,1,2,3,4,5].map(n => `<option value="${n}"${String(r.rir) === String(n) ? ' selected' : ''}>${n === 5 ? '5+' : n}</option>`).join('')}</select>`;
+    h += `<select data-f="rir" aria-label="RIR"><option value="">–</option>${[0,1,2,3,4,5].map(n => `<option value="${n}"${String(r.rir) === String(n) ? ' selected' : ''}>${n === 5 ? '5+' : n}</option>`).join('')}</select>`;
   }
   return h + `<button class="tick" aria-label="Xong set ${i+1}">✓</button></div>`;
 }
@@ -866,14 +875,15 @@ function cardHTML(ex, idx){
   return `<article class="card ex" data-ex="${ex.id}">
     <div class="ex-h" data-act="toggle">
       <div class="thumb">${ex.img ? `<img src="img/${ex.id}-0.jpg" alt="" loading="lazy" decoding="async">` : ''}<span class="idx">${idx+1}</span></div>
-      <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="jp">${esc(ex.jp)}</div><div class="sub">${esc(setLabel({...ex, sets: rows.length}))} · nghỉ ${restFor(ex)}s</div></div>
+      <div class="ex-t"><h3>${esc(ex.name)}</h3><div class="sub">${esc(setLabel({...ex, sets: rows.length}))}</div></div>
       <span class="badge"></span><span class="chev">›</span></div>
     <div class="ex-b">
+      <div class="jp">${esc(ex.jp)} · nghỉ ${restFor(ex)}s</div>
       <button class="go play" data-act="go">Tập bài này</button>
       ${p1 ? `<div class="small muted">Tuần đầu chỉ cần 1–2 set (giáo án đầy đủ: ${ex.sets} set).</div>` : ''}
-      ${last ? `<div class="last">Lần trước (${dm(last.date)}): ${esc(last.rows.map(r => rowSummary(ex, r)).join(' · '))}</div>` : ex.kind === 'load' ? `<div class="last">Tạ thử gợi ý: <b>${esc(ex.start)}</b></div>` : ''}
+      ${last ? `<div class="last">Lần trước (${dm(last.date)}): ${esc(lastText(ex, last.rows))}</div>` : ex.kind === 'load' ? `<div class="last">Tạ thử gợi ý: <b>${esc(ex.start)}</b></div>` : ''}
       ${canUp(ex, last, ph) ? `<div class="tip">Lần trước đạt đủ ${ex.target} reps ở mọi set → hôm nay thử tăng tạ nhẹ nếu vẫn đúng form.</div>` : ''}
-      <div class="sets">${rows.map((r,i) => rowHTML(ex, r, i)).join('')}</div>
+      ${setHeadHTML(ex)}<div class="sets">${rows.map((r,i) => rowHTML(ex, r, i)).join('')}</div>
       <div class="ex-actions"><button data-act="add">+ Thêm set</button><button data-act="remove">− Bớt set</button></div>
       ${demoHTML(ex)}
       ${ex.note ? `<div class="imgnote">${esc(ex.note)}</div>` : ''}
@@ -886,11 +896,6 @@ function cardHTML(ex, idx){
 
 const rirGoal = (day, ph) => day.light ? '4–5' : ph ? ph.rir : ''; // buổi Nhẹ: theo ghi chú của buổi
 const dname = t => ROTATION.includes(t) ? 'Day '+t : (DAYS[t] ? DAYS[t].short : t);
-// Buổi trước là căn cứ để gợi ý buổi này
-function whyLine(sug){
-  if (!sug.lastRot) return '';
-  return `<div class="why">Buổi trước: <b>${esc(dname(sug.lastRot.type))}</b> (${WD[parseD(sug.lastRot.date).getDay()]} ${dm(sug.lastRot.date)})</div>`;
-}
 function whyNotes(sug, date){
   if (!sug.last) return `<div class="note">${esc(FIRST_NOTE)}</div>`;
   if (diffDays(sug.last.date, date) === 1) return `<div class="note">Hôm qua vừa tập ${esc(dname(sug.last.type))}. Giáo án nên nghỉ 1 ngày giữa 2 buổi; nếu vẫn tập hôm nay thì giữ tạ nhẹ hơn, RIR cao hơn.</div>`;
@@ -900,6 +905,7 @@ const splitTitle = s => { const i = s.indexOf(' – '); return i < 0 ? [s, ''] :
 // ước lượng thời gian buổi: khởi động ~8 phút + mỗi set ~45 giây + thời gian nghỉ
 const estMinutes = (exs, s) => Math.round((8 + exs.reduce((a, e) => a + s.sets[e.id].length * (45 + restFor(e)) / 60, 0)) / 5) * 5;
 
+const NOTE_HINT = 'năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…';
 function renderDay(){
   renderHeader();
   const on = sessionsOn(view.date);
@@ -923,12 +929,12 @@ function renderDay(){
       <h1>${esc(title)}</h1>${sub ? `<div class="hero-sub">${esc(sub)}</div>` : ''}
       <div class="stats"><span><b>${exs.length}</b> bài</span><span><b id="progress"></b> set</span><span>khoảng <b>${estMinutes(exs, session)}</b> phút</span>${goal ? `<span>RIR <b>${esc(goal)}</b></span>` : ''}</div></div>
       ${bodyMap(dayMuscles(exs))}</div>
-    <div class="hbar"><i></i></div><button class="hero-btn" id="startBtn"></button>${isSug ? whyLine(sug) : ''}</section>`;
-  h += `<div class="seglabel">Đổi buổi · ${on.length ? 'đã ghi' : 'gợi ý'}: ${esc(dname(auto))}</div><div class="chips four" id="chips">${Object.keys(DAYS).map(t =>
+    <div class="hbar"><i></i></div><button class="hero-btn" id="startBtn"></button></section>`;
+  h += `<div class="seglabel">Đổi buổi${type === auto ? '' : ` · ${on.length ? 'đã ghi' : 'gợi ý'}: ${esc(dname(auto))}`}</div><div class="chips four" id="chips">${Object.keys(DAYS).map(t =>
     `<button data-type="${t === auto ? '' : t}" class="${t === type ? 'on' : ''}" aria-pressed="${t === type}">${esc(dname(t))}</button>`).join('')}</div>`;
   h += '<section class="card pt" id="ptCard" hidden></section>';
 
-  if (ph) h += `<div class="strip">Giai đoạn ${ph.n} · <b>${esc(ph.name)}</b> — ${esc(ph.note)}</div>`;
+  if (ph) h += `<div class="strip">Giai đoạn ${ph.n}: ${esc(ph.note)}</div>`;
   if (day.note) h += `<div class="strip">${esc(day.note)}</div>`;
   if (CHECKPOINTS[view.date]) h += `<div class="note">${esc(CHECKPOINTS[view.date])}</div>`;
   if (isSug) h += whyNotes(sug, view.date);
@@ -940,11 +946,10 @@ function renderDay(){
       <div class="checks">${WARMUP.map(([id,nm,q],i) => `<div class="wrow"><button class="wthumb" data-zoom="${id}" aria-label="Xem cách làm ${esc(nm)}"><img src="img/${id}-0.jpg" alt="" loading="lazy" decoding="async"><img class="b" src="img/${id}-1.jpg" alt="" loading="lazy" decoding="async"></button><label><span class="wn">${esc(nm)}<small>${esc(q)}</small></span><input type="checkbox" data-warm="${i}" ${w[i] ? 'checked' : ''} aria-label="Đã làm ${esc(nm)}"></label></div>`).join('')}</div>
       <div class="small muted">Bấm vào ảnh để xem cách làm. Làm thêm 1–2 set nhẹ trước bài compound đầu tiên.</div></details>`;
   }
-  h += `<div class="sechead"><h3>Bài tập</h3><span>${exs.length} bài · bấm để xem chi tiết</span></div>`;
+  h += `<div class="sechead"><h3>Bài tập</h3></div>`;
   h += exs.map(cardHTML).join('');
   h += `<section class="card"><h3>Kết thúc buổi</h3>
-    <p class="small muted" style="margin:4px 0 10px">Ghi chú cho PT: năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…</p>
-    <textarea id="note" placeholder="Ví dụ: hôm nay hơi mệt, tay trái kéo yếu hơn tay phải…"></textarea>
+    <textarea id="note" style="margin-top:10px" aria-label="Ghi chú cho PT" placeholder="Ghi chú cho PT: ${NOTE_HINT}"></textarea>
     <button class="primary" id="finishBtn"></button><p class="okmsg" id="finishMsg"></p></section>`;
   $('#dayView').innerHTML = h;
   $('#note').value = session.note || '';
@@ -1114,7 +1119,7 @@ function renderCal(){
     const done = countDone(s), dd = parseD(s.date);
     const plan = exItems(DAYS[s.type]).reduce((a, e) => a + (s.sets[e.id] ? s.sets[e.id].length : plannedSets(e, DAYS[s.type], s.date)), 0);
     const status = s.finishedAt ? `✓ ${done} set` : `${done}/${Math.max(done, plan)} set`;
-    const info = !s.finishedAt ? 'chưa hoàn thành' : s.startedAt ? `${Math.round((s.finishedAt - s.startedAt)/60000)} phút` : '';
+    const info = !s.finishedAt ? (done < plan ? '' : 'chưa hoàn thành') : s.startedAt ? `${Math.round((s.finishedAt - s.startedAt)/60000)} phút` : '';
     h += `<button class="cal-row${s.finishedAt ? ' fin' : ''}" data-date="${s.date}" data-type="${s.type}">
       <span class="d">${dm(s.date)}<small>${WD[dd.getDay()]}</small></span>
       <span class="t">${esc(DAYS[s.type].title)}${info ? `<small class="muted" style="display:block">${info}</small>` : ''}</span>
@@ -1370,7 +1375,7 @@ function renderFocus(){
   if (!pos && F.phase !== 'edit') F.phase = 'done';
   const at = F.phase === 'edit' ? F.edit : F.phase === 'done' ? null : pos;
   const where = at
-    ? `${{rest:'Tiếp: ', edit:'Sửa: '}[F.phase] || ''}Bài ${cur.exs.indexOf(at.ex)+1}/${cur.exs.length} · Set ${at.i+1}/${cur.session.sets[at.ex.id].length}`
+    ? `${{rest:'Tiếp: ', edit:'Sửa: '}[F.phase] || ''}Bài ${cur.exs.indexOf(at.ex)+1}/${cur.exs.length}`
     : 'Kết thúc buổi';
   const segs = cur.exs.map(e => {
     const rows = cur.session.sets[e.id], p = rows.length ? rows.filter(r => r.done).length / rows.length * 100 : 0;
@@ -1378,7 +1383,7 @@ function renderFocus(){
   }).join('');
   const top = `<div class="ftop"><button class="fclose" data-f-act="close" aria-label="Về danh sách bài">✕</button>
     <div class="fprog"><div class="segs">${segs}</div><div class="flabel">${esc(where)}</div></div></div>`;
-  $('#focus').innerHTML = top + `<div class="fbody${F.phase === 'rest' ? ' resting' : ''}">${at ? focusSetHTML(at) : focusDoneHTML()}</div>`;
+  $('#focus').innerHTML = top + `<div class="fbody${F.phase === 'rest' ? ' resting' + (moved() ? ' moved' : '') : ''}">${at ? focusSetHTML(at) : focusDoneHTML()}</div>`;
   $('#focus').scrollTop = 0;
   syncSend();
   if (F.phase === 'rest') tickRest();
@@ -1401,20 +1406,21 @@ function focusSetHTML({ex, i}){
   // tên máy chỉ cần lúc đi tới máy; máy thay thế, cách tập và nhóm cơ nằm trong ảnh phóng to
   let h = `<div class="fhead"><button class="wthumb fthumb" data-zoom="${ex.id}" aria-label="Xem cách tập ${esc(ex.name)}"><img src="img/${ex.id}-0.jpg" alt=""><img class="b" src="img/${ex.id}-1.jpg" alt=""></button>
     <div class="fht"><h2>${esc(ex.name)}</h2><div class="jp">${i === 0 && ex.at ? 'Máy: ' + esc(ex.at) : esc(ex.jp)}</div>
-    <div class="fgoal">Mục tiêu <b>${esc(targetText(ex))}</b> · nghỉ ${restFor(ex)}s</div></div></div>`;
-  if (lr) h += `<div class="last">Lần trước (${dm(last.date)}): <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}${i === 0 && !edit && canUp(ex, last, ph) ? '<span class="up">Lần trước đủ reps, thử tăng tạ nhẹ</span>' : ''}</div>`;
+    <div class="fgoal">Mục tiêu <b>${esc(targetText(ex))}</b></div></div></div>`;
+  if (lr) h += `<div class="last">Lần trước (${dm(last.date)}): <b>${esc(rowSummary(ex, lr))}</b>${lr.rir !== '' && lr.rir != null ? ' · RIR '+esc(lr.rir) : ''}${i === 0 && !edit && canUp(ex, last, ph) ? '<span class="up">Thử tăng tạ nhẹ</span>' : ''}</div>`;
   else if (load) h += `<div class="last">Tạ thử gợi ý: <b>${esc(ex.start)}</b></div>`;
-  if (F.phase === 'rest') h += `<div class="frest" id="fTimer"><div><p><span class="flbl" id="fLbl"></span><b class="ftime" id="fTime"></b></p><button data-f-act="minus">−15s</button><button data-f-act="plus">+15s</button></div><div class="fbar"><i id="fBar"></i></div>${justDoneHTML()}</div>`;
+  if (F.phase === 'rest') h += `<div class="frest" id="fTimer"><div><p><span class="flbl" id="fLbl"></span><b class="ftime" id="fTime"></b></p><button data-f-act="minus">−15s</button><button data-f-act="plus">+15s</button></div><div class="fbar"><i id="fBar"></i></div>${moved() ? justDoneHTML() : ''}</div>`;
   const line = (q, n) => {
     if (n === i) {
       const st = cols.map(([k, cap, label, mode, step]) => stepperHTML(k, r[k], label, mode, step, dual ? cap : '')), mark = rir ? cell(rirText(r.rir)) : '';
       return `<div class="tr cur">${cell(n+1)}${dual ? st[0] + mark + st[1] + st[2] : st.join('') + mark}</div>`;
     }
-    const tds = cell(n+1) + cols.map(c => cell(q[c[0]])).join('') + (rir ? cell(rirText(q.rir)) : '');
-    return q.done && !edit ? `<button class="tr done" data-f-act="row" data-i="${n}" aria-label="Sửa set ${n+1}: ${esc(rowSummary(ex, q))}">${tds}</button>` : `<div class="tr ${q.done ? 'done' : 'next'}">${tds}</div>`;
+    const can = q.done && !edit, dash = k => String(q[k] ?? '') === '' ? '–' : q[k]; // bài từng tay có tạ: gộp một ô "5 kg × 12/12"
+    const tds = (can ? `<span class="pen">${ic('pen')}</span>` : cell(n+1)) + (dual ? cell(rowSummary(ex, {kg:dash('kg'), l:dash('l'), r:dash('r')})) : cols.map(c => cell(q[c[0]])).join('')) + (rir ? cell(rirText(q.rir)) : '');
+    return can ? `<button class="tr done" data-f-act="row" data-i="${n}" aria-label="Sửa set ${n+1}: ${esc(rowSummary(ex, q))}">${tds}</button>` : `<div class="tr ${q.done ? 'done' : 'next'}">${tds}</div>`;
   };
   h += `<section class="card fform${dual ? ' dual' : ''}${rir ? '' : ' norir'}" style="--n:${cols.length}" data-ex="${ex.id}" data-i="${i}">
-    <div class="tr th"><span></span>${cols.map(c => `<span>${esc(c[1])}</span>`).join('')}${rir ? '<span>RIR</span>' : ''}</div>${rows.map(line).join('')}`;
+    <div class="tr th"><span></span>${dual ? '<span></span>' : cols.map(c => `<span>${esc(c[1])}</span>`).join('')}${rir ? '<span>RIR</span>' : ''}</div>${rows.map(line).join('')}`;
   if (rir) h += `<div class="rirhead"><span>RIR · thêm được mấy rep?</span>${goal ? `<small>mục tiêu ${esc(goal)}</small>` : ''}</div>
     <div class="rirs">${['0','1','2','3','4','5'].map(n => `<button data-rir="${n}" class="${goal.split('–').includes(n) ? 'goal ' : ''}${String(r.rir ?? '') === n ? 'on' : ''}">${rirText(n)}</button>`).join('')}</div>`;
   return h + `</section><div class="factions"><button class="primary"></button>
@@ -1436,6 +1442,8 @@ function lastDone(){
   for (const ex of cur.exs) cur.session.sets[ex.id].forEach((r, i) => { if (r.done && (!d || r.doneAt >= d.r.doneAt)) d = {ex, i, r}; });
   return d;
 }
+// Vừa sang bài khác: set vừa ghi không còn trong bảng đang hiện
+function moved(){ const d = lastDone(), p = nextPos(); return !!d && !!p && d.ex.id !== p.ex.id; }
 function justDoneHTML(){
   const d = lastDone(); if (!d) return '';
   return `<div class="fjust"><div><small>✓ ${esc(d.ex.name)} · set ${d.i+1}</small><b>${esc(rowSummary(d.ex, d.r))}${String(d.r.rir ?? '') !== '' ? ' · RIR ' + esc(d.r.rir) : ''}</b></div><button data-f-act="edit" aria-label="Sửa set vừa ghi">Sửa</button></div>`;
@@ -1444,15 +1452,14 @@ function focusDoneHTML(){
   const s = cur.session, left = cur.exs.filter(e => !isComplete(e.id));
   const mins = s.startedAt ? Math.max(1, Math.round(((s.finishedAt || endTime(s)) - s.startedAt)/60000)) : 0;
   const fin = !!s.finishedAt, [icon, title, sub] = fin ? ['ok', 'Đã hoàn thành buổi!', `<span data-sent>${sentText()}</span>`]
-    : left.length ? ['gym', 'Đã đi hết danh sách bài', 'Còn vài bài để sau.'] : ['ok', 'Xong tất cả các set!', 'Buổi tập tuyệt vời, nghỉ ngơi và ăn đủ nhé!'];
+    : left.length ? ['gym', `Còn ${left.length} bài chưa xong`, ''] : ['ok', 'Xong tất cả các set!', 'Buổi tập tuyệt vời, nghỉ ngơi và ăn đủ nhé!'];
   let h = `<div class="fdone"><div class="medal">${ic(icon)}</div><h2>${title}</h2><div class="muted">${sub}</div></div>
     <div class="statgrid"><div><b>${countDone(s)}</b><small>set</small></div><div><b>${mins || '–'}</b><small>phút</small></div><div><b>${cur.exs.length - left.length}/${cur.exs.length}</b><small>bài</small></div></div>`;
-  if (left.length && !fin) h += `<div class="note">Chưa xong: ${esc(left.map(e => e.name).join(', '))}.</div>
-    <button class="secondary wide" data-f-act="resume">Tập tiếp các bài còn lại</button>`;
+  if (left.length && !fin) h += `<button class="secondary wide" style="margin-top:12px" data-f-act="resume">Tập tiếp các bài còn lại</button>`;
   if (!fin) h += justDoneHTML();
   return h + `<section class="card"><h3>Ghi chú cho PT</h3>
-    <p class="small muted" style="margin:4px 0 10px">${fin ? 'Tự lưu và gửi cho PT khi bạn gõ.' : 'Năng lượng, đau/mỏi chỗ nào, tay trái so với tay phải…'}</p>
-    <textarea id="fNote">${esc(s.note || '')}</textarea></section>
+    ${fin ? '<p class="small muted" style="margin:4px 0 0">Tự lưu và gửi cho PT khi bạn gõ.</p>' : ''}
+    <textarea id="fNote" style="margin-top:10px" aria-label="Ghi chú cho PT" placeholder="Ví dụ: ${NOTE_HINT}">${esc(s.note || '')}</textarea></section>
     <div class="factions"><button class="primary" data-f-act="${fin ? 'close' : 'finish'}">${fin ? 'Về trang chính' : 'Hoàn thành buổi'}</button></div>`;
 }
 function drawFocusTimer(rem){
@@ -1541,32 +1548,27 @@ $('#focus').addEventListener('focusin', e => { if (e.target.matches('.stp input'
 /* ======================= HƯỚNG DẪN LẦN ĐẦU ======================= */
 const ONB_KEY = 'hh-onboarded-v1';
 const mockTable = () => `<div class="card fform" style="--n:2"><div class="tr th"><span></span><span>kg</span><span>reps</span><span>RIR</span></div>
-  <div class="tr done">${cell(1)}${cell(20)}${cell(12)}${cell(3)}</div>
+  <div class="tr done"><span class="pen">${ic('pen')}</span>${cell(20)}${cell(12)}${cell(3)}</div>
   <div class="tr cur">${cell(2)}${stepperHTML('', 20, 'kg', 'none', 1)}${stepperHTML('', 12, 'reps', 'none', 1)}${cell(3)}</div>
   <div class="rirs" style="margin-top:8px">${['0','1','2','3','4','5+'].map(n => `<button class="${n === '3' ? 'on' : ''}">${n}</button>`).join('')}</div></div>`;
 function onbSlides(){
   const installed = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   return [
-    {icon:'gym', title:'Chào mừng bạn!', text:`<p>Đây là <b>sổ tay tập gym</b> của bạn: mỗi ngày app cho biết hôm nay tập gì, tập thế nào và tự ghi lại kết quả gửi cho PT.</p>
-      <p>Không cần đăng nhập. Vuốt sang để xem cách dùng trong 1 phút.</p>`},
-    {icon:'cal', title:'Buổi tập tự gợi ý', text:`<p>Các buổi xoay vòng <b>Day A → Day B → Day C</b>. App dựa vào buổi bạn tập lần trước để gợi ý buổi hôm nay.</p>
-      <p>Muốn tập buổi khác thì chọn ở mục <b>Đổi buổi</b>.</p>`,
-      mock:`<div class="chips four"><button tabindex="-1">Day A</button><button class="on" tabindex="-1">Day B</button><button tabindex="-1">Day C</button><button tabindex="-1">Nhẹ</button></div>
-        <div class="why muted small">Buổi trước: <b>Day A</b> → hôm nay: <b>Day B</b></div>`},
-    {icon:'flame', title:'Khởi động rồi bắt đầu', text:`<p>Mở mục <b>Khởi động</b> và tick từng động tác. Sau đó bấm <b>Bắt đầu tập</b> ở thẻ đầu trang.</p>
-      <p>Muốn tập bài khác trước thì mở bài đó trong danh sách rồi bấm <b>Tập bài này</b>.</p>`,
+    {icon:'cal', title:'Chọn buổi rồi bắt đầu', text:`<p>App gợi ý buổi theo vòng <b>Day A → Day B → Day C</b>. Muốn tập buổi khác thì chọn ở <b>Đổi buổi</b>.</p>
+      <p>Tick xong phần <b>Khởi động</b> thì bấm <b>Bắt đầu tập</b>. Muốn tập một bài trước thì mở bài đó rồi bấm <b>Tập bài này</b>.</p>`,
       mock:`<div class="hero"><div class="eyebrow">Gợi ý · hôm nay</div><h1>Day A</h1><div class="hero-sub">Mông, lưng và ngực</div><div class="hero-btn play">Bắt đầu tập</div></div>`},
     {icon:'pen', title:'Ghi kết quả từng set', text:`<p>Mỗi bài là một bảng, mỗi set một dòng. Tập xong set: chỉnh <b>kg</b> và <b>reps</b> bằng nút <b>− / +</b>, chọn <b>RIR</b>, rồi bấm <b>Xong set</b>. Bấm vào ảnh để xem <b>cách tập</b>.</p>
       <p><b>RIR</b> = bạn còn làm thêm được mấy rep nữa trước khi kiệt sức (0 = hết sức). Nút viền hồng là mục tiêu.</p>`, mock:mockTable()},
     {icon:'clock', title:'Đồng hồ nghỉ tự chạy', text:`<p>Xong set, đồng hồ <b>tự đếm ngược</b> (90 giây bài chính, 60 giây bài phụ) và <b>kêu bíp</b> khi hết giờ. Trong lúc nghỉ bạn chỉnh sẵn tạ cho set sau được.</p>
-      <p>Bấm <b>Vào set</b> để tập tiếp. Ghi nhầm thì bấm <b>Sửa</b>, hoặc bấm vào set đã xong trong bảng. Máy đang bận thì bấm <b>Máy bận, để sau</b>, cuối buổi app sẽ nhắc lại.</p>`,
+      <p>Bấm <b>Vào set</b> để tập tiếp. Ghi nhầm thì bấm vào set có <b>hình cây bút</b> để sửa. Máy đang bận thì bấm <b>Máy bận, để sau</b>, cuối buổi app sẽ nhắc lại.</p>`,
       mock:`<div class="frest"><div><p><span class="flbl">Nghỉ, còn lại</span><b class="ftime">0:54</b></p><button>−15s</button><button>+15s</button></div><div class="fbar"><i style="width:60%"></i></div></div>`},
     {icon:'ok', title:'Vài mẹo nhỏ', text:`<ul class="onb-list">
-      <li>${ic('ok')}<div>Hết buổi: viết <b>ghi chú cho PT</b> (mệt, đau chỗ nào…) rồi bấm <b>Hoàn thành buổi</b>.</div></li>
-      <li>${ic('cloud')}<div>Kết quả <b>tự gửi cho PT</b>. Mất mạng vẫn lưu trên máy, có mạng app tự gửi lại.</div></li>
+      <li>${ic('warn')}<div><b>Dừng tập</b> nếu đau bất thường, chóng mặt, tê hoặc yếu tay.</div></li>
+      <li>${ic('flame')}<div><b>Hằng ngày:</b> ~1.800 kcal · 85 g protein · 1.5–2 L nước · ngủ 7–9 giờ.</div></li>
+      <li>${ic('ok')}<div>Hết buổi: viết <b>ghi chú cho PT</b> rồi bấm <b>Hoàn thành buổi</b>. Mất mạng thì app tự gửi sau.</div></li>
       <li>${ic('bell')}<div>iPhone: <b>tắt chế độ im lặng</b> để nghe tiếng bíp hết giờ nghỉ.</div></li>
       ${installed ? '' : '<li>' + ic('phone') + '<div>Cài như app: trong Safari bấm <b>Chia sẻ</b> → <b>Thêm vào MH chính</b>.</div></li>'}
-      <li>${ic('help')}<div>Xem lại hướng dẫn này bất cứ lúc nào bằng nút <b>?</b> ở góc trên.</div></li></ul>`},
+      <li>${ic('help')}<div>Xem lại hướng dẫn này bằng nút <b>?</b> ở góc trên.</div></li></ul>`},
   ];
 }
 function openOnb(){
