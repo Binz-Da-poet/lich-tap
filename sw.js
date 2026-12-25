@@ -1,8 +1,10 @@
 // Service worker: lưu app + ảnh để mở được cả khi phòng gym mất mạng.
 // Mỗi lần đưa bản mới lên mạng đều phải tăng số phiên bản CACHE: app đang mở nhờ đó mới biết để đổi.
-const CACHE = 'lichtap-v12';
-// Video nằm kho riêng để bản mới không phải tải lại. Dựng lại video nào thì tăng số này.
-const MEDIA = 'lichtap-video-1';
+const CACHE = 'lichtap-v13';
+// Video nằm kho riêng để bản mới không phải tải lại. Dựng lại video nào thì: OLD_MEDIA lấy tên MEDIA cũ, tăng số MEDIA,
+// ghi tên các bài đó vào REDONE. Video của những bài khác được chép từ kho cũ sang, không tải lại.
+const MEDIA = 'lichtap-video-2', OLD_MEDIA = 'lichtap-video-1';
+const REDONE = ['legpress', 'hipthrust', 'seatedrow', 'chest', 'facepull', 'salat', 'revfly', 'rdl', 'sideplank', 'split', 'goblet', 'bwsquat'];
 const NAV_WAIT = 3000;
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bvp-400-viet.woff2', './fonts/bvp-400-latin.woff2',
@@ -31,10 +33,23 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
+    await keepClips();
     for (const k of await caches.keys()) if (k !== CACHE && k !== MEDIA) await caches.delete(k);
     await self.clients.claim();
   })());
 });
+
+// Lời nhắn 'clips' có thể tới trước cả lúc 'activate' chạy, nên hai bên dùng chung một lần chép
+let keeping = null;
+const keepClips = () => keeping = keeping || copyClips().catch(() => {});
+async function copyClips(){
+  if (!await caches.has(OLD_MEDIA)) return;
+  const from = await caches.open(OLD_MEDIA), to = await caches.open(MEDIA);
+  for (const id of EXS) if (!REDONE.includes(id)) for (const u of [`./vid/${id}-1.mp4`, `./vid/${id}-2.mp4`]) {
+    const res = await from.match(u);
+    if (res && !await to.match(u)) await to.put(u, res);
+  }
+}
 
 // App mở xong thì nhắn 'clips': tải dần từng video còn thiếu (tất cả khoảng 17 MB) để dùng khi mất mạng.
 // Không tải lúc cài, để mạng yếu không làm chậm việc đổi sang bản mới. Đứt giữa chừng thì lần mở sau tải tiếp.
@@ -43,6 +58,7 @@ self.addEventListener('message', e => {
   if (e.data === 'clips') e.waitUntil(filling = filling || fillClips().catch(() => {}).finally(() => { filling = null; }));
 });
 async function fillClips(){
+  await keepClips();
   const m = await caches.open(MEDIA);
   for (const u of CLIPS) {
     if (await m.match(u)) continue;
@@ -86,7 +102,7 @@ async function clip(req){
   const c = await caches.open(MEDIA), key = req.url.split('?')[0];
   let res = await c.match(key);
   if (!res) {
-    const net = await fetch(key);
+    const net = await fetch(key, {cache:'no-cache'}); // không lấy bản cũ trình duyệt còn giữ 10 phút
     if (net.status !== 200) return net;
     res = net.clone();
     await c.put(key, net).catch(() => {}); // máy đầy bộ nhớ vẫn phát được
